@@ -179,7 +179,7 @@
   /* Minimal floating stage hint */
   #stage-hint {
     position: absolute;
-    top: calc(64px + var(--safe-top));
+    top: calc(80px + var(--safe-top));
     left: 50%;
     transform: translateX(-50%);
     z-index: 12;
@@ -208,7 +208,7 @@
   /* Universal floating chat bubbles (Feb–Dec!) */
   #feb-chat {
     position: absolute;
-    top: calc(58px + var(--safe-top));
+    top: calc(78px + var(--safe-top));
     left: 14px;
     right: 14px;
     z-index: 12;
@@ -951,7 +951,7 @@
     pointer-events: none;
     width: 100%;
     max-width: 392px;
-    max-height: 78dvh;
+    max-height: 84dvh;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     background: rgba(18, 16, 36, 0.78);
@@ -959,14 +959,14 @@
     -webkit-backdrop-filter: blur(22px) saturate(1.2);
     border: 1px solid rgba(250, 218, 162, 0.30);
     border-radius: 30px;
-    padding: 18px 18px 16px;
+    padding: 15px 17px 14px;
     color: #FFF8F0;
     box-shadow:
       0 26px 64px rgba(6, 4, 18, 0.62),
       0 1px 0 rgba(255, 244, 224, 0.14) inset;
     display: flex;
     flex-direction: column;
-    gap: 11px;
+    gap: 9px;
     scrollbar-width: none;
   }
 
@@ -1017,12 +1017,12 @@
   }
 
   .letter-text {
-    font-size: 13px;
-    line-height: 1.54;
+    font-size: 12.6px;
+    line-height: 1.46;
     color: #EFE2D6;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
   }
 
   .letter-sign {
@@ -1399,8 +1399,8 @@
   }
   .vault-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
   }
   .vg-item {
     position: relative;
