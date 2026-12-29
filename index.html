@@ -463,20 +463,98 @@
 
   .cover-halo {
     position: relative;
-    padding: 8px;
-    border-radius: 120px 120px 28px 28px;
-    background: linear-gradient(180deg, rgba(255, 224, 186, 0.24), rgba(234, 152, 162, 0.08));
-    border: 1px solid rgba(255, 244, 228, 0.24);
-    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.56);
+    background: #fcf6ee;
+    padding: 10px 10px 13px;
+    border-radius: 16px;
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.56), 0 0 46px rgba(244, 200, 174, 0.14);
+    transform: rotate(-1.8deg);
     animation: floatCover 5s ease-in-out infinite;
   }
+  .cover-halo::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    width: 66px;
+    height: 20px;
+    border-radius: 3px;
+    background: rgba(246, 214, 194, 0.34);
+    border: 1px solid rgba(255, 246, 236, 0.18);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    transform: translateX(-50%) rotate(2.8deg);
+    pointer-events: none;
+  }
   .cover-photo {
-    width: 204px; height: 244px;
-    border-radius: 112px 112px 22px 22px;
+    width: 214px; height: 214px;
+    border-radius: 9px;
     overflow: hidden;
     background: #1b1628;
   }
   .cover-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cover-cap {
+    margin-top: 8px;
+    font-family: 'Georgia', serif;
+    font-style: italic;
+    font-size: 12.5px;
+    color: rgba(58, 42, 46, 0.78);
+    letter-spacing: 0.02em;
+  }
+
+  /* Subtle Easter-egg toast & milestones sheet */
+  #egg-toast {
+    position: absolute;
+    left: 18px; right: 18px;
+    top: calc(74px + var(--safe-top));
+    z-index: 80;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: rgba(18, 14, 30, 0.88);
+    border: 1px solid rgba(243, 204, 142, 0.36);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: #fff8f0;
+    font-size: 12.4px;
+    line-height: 1.38;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+    pointer-events: none;
+    transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #egg-toast.show { opacity: 1; transform: translateY(0) scale(1); }
+
+  #milestones {
+    position: absolute; inset: 0; z-index: 75;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    background: rgba(10, 8, 18, 0.62);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+  }
+  #milestones.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.25s ease, visibility 0s linear 0s; }
+  .ms-card {
+    width: 100%; max-width: 332px;
+    background: rgba(18, 14, 30, 0.90);
+    border: 1px solid rgba(243, 204, 142, 0.24);
+    border-radius: 24px;
+    padding: 18px 18px 16px;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
+    display: flex; flex-direction: column; gap: 11px;
+  }
+  .ms-title { font-family: 'Georgia', serif; font-size: 20px; color: #fffaf3; text-align: center; }
+  .ms-row {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 9px 12px; border-radius: 13px;
+    background: rgba(255, 248, 240, 0.06);
+    border: 1px solid var(--line-soft);
+    font-size: 12.2px; color: var(--muted);
+  }
+  .ms-row b { font-size: 15px; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .ms-note { font-size: 11.2px; color: var(--faint); text-align: center; line-height: 1.4; }
 
   .cover-kicker {
     font-size: 10.6px; font-weight: 650; letter-spacing: 0.18em;
@@ -747,7 +825,7 @@
     #story-sheet { padding: 10px 13px 10px; gap: 6px; }
     .story-text { font-size: 11.9px; line-height: 1.38; }
     .p-mini { width: 32px; height: 32px; }
-    .cover-photo { width: 176px; height: 210px; }
+    .cover-photo { width: 184px; height: 184px; }
     .cover-title { font-size: 27px; }
   }
 </style>
@@ -771,7 +849,7 @@
           <span class="hud-date" id="hud-date">14.02.2026</span>
         </div>
         <div class="hud-right">
-          <div class="live-badge"><span class="live-dot"></span><span id="live-mini">…</span></div>
+          <div class="live-badge" id="live-badge-top" style="cursor:pointer" title="Наши даты"><span class="live-dot"></span><span id="live-mini">…</span></div>
           <button id="sound-btn" aria-label="Звук"><div class="eq"><i></i><i></i><i></i></div></button>
         </div>
       </div>
@@ -893,13 +971,30 @@
     <div id="splash">
       <div class="cover-halo">
         <div class="cover-photo"><img id="cover-img" src="" alt="Мы"></div>
+        <div class="cover-cap">18.09.2026</div>
       </div>
       <div class="cover-kicker">14.02.2026 — 01.01.2027</div>
-      <h1 class="cover-title">наш 2026</h1>
+      <h1 class="cover-title" id="cover-title">наш 2026</h1>
       <p class="cover-sub">Ксюша, я собрал здесь весь наш год — от первого сообщения до Нового года.</p>
-      <div class="live-badge"><span class="live-dot"></span><span id="live-splash">…</span></div>
+      <div class="live-badge" id="live-badge-splash" style="cursor:pointer"><span class="live-dot"></span><span id="live-splash">…</span></div>
       <button id="open-btn">Открыть</button>
     </div>
+
+    <!-- Secret Milestones Sheet -->
+    <div id="milestones">
+      <div class="ms-card">
+        <h2 class="ms-title">Наши даты</h2>
+        <div class="ms-row"><span>С 14 февраля (знакомство)</span><b id="ms-feb">…</b></div>
+        <div class="ms-row"><span>С 29 мая (первый поцелуй)</span><b id="ms-may">…</b></div>
+        <div class="ms-row"><span>С 14 июня (вместе)</span><b id="ms-jun">…</b></div>
+        <div class="ms-row"><span>До годовщины 14.02.2027</span><b id="ms-ann">…</b></div>
+        <p class="ms-note">И это только первый наш год.</p>
+        <button class="cta-btn" id="ms-close" style="height:38px">Закрыть</button>
+      </div>
+    </div>
+
+    <!-- Secret Toast -->
+    <div id="egg-toast"></div>
 
     <!-- Polaroid Fullscreen Lightbox with Filmstrip -->
     <div id="lightbox">
@@ -2013,7 +2108,7 @@
 
   let idx = 0, step = 0, finaleOpen = false, fwTimer = null, lbList = [], lbIdx = 0;
 
-  $('cover-img').src = PHOTOS.aug_1.src;
+  $('cover-img').src = PHOTOS.sep_2.src;
   rail.innerHTML = CHAPTERS.map((c, i) => `<button data-i="${i}" aria-label="${c.month}"></button>`).join('');
   rail.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go(Number(b.dataset.i)); });
 
@@ -2227,6 +2322,16 @@
         unlocked = true; Sound.sparkle();
         const { W, H } = FX.dims(); FX.tapHearts(W / 2, H * 0.42, 24); launchFw(true);
         setTimeout(() => { $('v-lock').style.display = 'none'; $('v-open').classList.add('on'); renderVaultPage(0); }, 200);
+      } else if (pin === '1402') {
+        Sound.sparkle();
+        const { W, H } = FX.dims(); FX.tapHearts(W / 2, H * 0.42, 14);
+        showEgg('14 февраля — тот самый день, когда я кинул козу 🐐');
+        setTimeout(() => { pin = ''; paintDots(false); }, 320);
+      } else if (pin === '1406') {
+        Sound.sparkle();
+        const { W, H } = FX.dims(); FX.tapHearts(W / 2, H * 0.42, 14);
+        showEgg('14 июня — день, когда мы официально стали парой ❤️');
+        setTimeout(() => { pin = ''; paintDots(false); }, 320);
       } else {
         Sound.err(); paintDots(true);
         pinDots.classList.remove('shake'); void pinDots.offsetWidth; pinDots.classList.add('shake');
@@ -2305,6 +2410,76 @@
     $('live-splash').textContent = `${d} дн. ${p2(h)}:${p2(m)}:${p2(sc)}`;
   }
   updateClock(); setInterval(updateClock, 1000);
+
+  /* ===== Secret Easter Eggs ===== */
+  const SECRET_NOTES = [
+    'Не пожалел ни на секунду, что скинул козу 14 февраля.',
+    'Ты реально самый родной мой человек.',
+    'Я всё ещё потихоньку запоминаю даты, когда мы видимся.',
+    'С тобой даже просто молчать рядом — уже кайф.',
+    'Люблю тебя сильнее, чем все 115 834 сообщения вместе взятые.',
+    'Спасибо, что выдержала мою неловкость 6 апреля.',
+    'Хочу, чтобы 2027-й был у нас ещё теплее и ближе.',
+    'Ты красивая даже когда просто сонная.',
+    'Каждый наш выходной вместе — мой любимый.',
+    'Мы друг у друга — и это главное.'
+  ];
+  let eggT = null, eggIdx = 0;
+  function showEgg(text) {
+    const el = $('egg-toast');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(eggT);
+    eggT = setTimeout(() => el.classList.remove('show'), 2900);
+  }
+  function openMilestones() {
+    const now = Date.now(), dayMs = 86400000;
+    const daysSince = (iso) => Math.max(0, Math.floor((now - new Date(iso).getTime()) / dayMs));
+    const daysUntil = (iso) => Math.max(0, Math.ceil((new Date(iso).getTime() - now) / dayMs));
+    $('ms-feb').textContent = `${daysSince('2026-02-14T20:14:39+03:00')} дн.`;
+    $('ms-may').textContent = `${daysSince('2026-05-29T20:00:00+03:00')} дн.`;
+    $('ms-jun').textContent = `${daysSince('2026-06-14T19:52:00+03:00')} дн.`;
+    $('ms-ann').textContent = `${daysUntil('2027-02-14T00:00:00+03:00')} дн.`;
+    $('milestones').classList.add('show');
+    Sound.pop();
+  }
+  $('live-badge-top').addEventListener('click', (e) => { e.stopPropagation(); openMilestones(); });
+  $('live-badge-splash').addEventListener('click', (e) => { e.stopPropagation(); openMilestones(); });
+  $('ms-close').addEventListener('click', () => $('milestones').classList.remove('show'));
+  $('milestones').addEventListener('click', (e) => { if (e.target.id === 'milestones') $('milestones').classList.remove('show'); });
+
+  // 3 taps on month name or cover title -> secret love note + heart burst
+  let titleTaps = 0, titleTimer = null;
+  function handleSecretTap(el) {
+    titleTaps++;
+    clearTimeout(titleTimer);
+    titleTimer = setTimeout(() => { titleTaps = 0; }, 900);
+    if (titleTaps >= 3) {
+      titleTaps = 0;
+      const r = $('app').getBoundingClientRect();
+      FX.tapHearts(r.width / 2, r.height * 0.25, 14);
+      Sound.sparkle();
+      showEgg(SECRET_NOTES[eggIdx++ % SECRET_NOTES.length]);
+    }
+  }
+  hudMonth.style.cursor = 'pointer';
+  hudMonth.addEventListener('click', () => handleSecretTap(hudMonth));
+  $('cover-title').style.cursor = 'pointer';
+  $('cover-title').addEventListener('click', () => handleSecretTap($('cover-title')));
+
+  // Double-tap splash background -> wish burst
+  let lastSplashTap = 0;
+  splash.addEventListener('pointerup', (e) => {
+    if (e.target.closest('button, .cover-halo, #live-badge-splash, #cover-title')) return;
+    const now = Date.now();
+    if (now - lastSplashTap < 360) {
+      const r = $('app').getBoundingClientRect();
+      FX.tapHearts(e.clientX - r.left, e.clientY - r.top, 18);
+      Sound.sparkle();
+      showEgg('Загадай желание — пусть наш 2027 будет ещё лучше ✨');
+    }
+    lastSplashTap = now;
+  });
 
   /* ===== Event Wiring ===== */
   $('open-btn').addEventListener('click', () => {
