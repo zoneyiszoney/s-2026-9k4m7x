@@ -242,6 +242,11 @@
     border-color: rgba(243, 198, 118, 0.55);
     color: #ffe3a3;
   }
+  #hud.light #night-btn.on {
+    background: rgba(128, 78, 22, 0.22);
+    border-color: rgba(128, 78, 22, 0.48);
+    color: #4f2c08;
+  }
   #sound-btn:active, #night-btn:active { transform: scale(0.9); }
   #sound-btn.muted { opacity: 0.52; }
   .eq { display: flex; align-items: center; gap: 2px; height: 12px; }
@@ -989,6 +994,11 @@
     .p-mini { width: 32px; height: 32px; }
     .cover-photo { width: 184px; height: 184px; }
     .cover-title { font-size: 27px; }
+    #finale { padding: calc(64px + var(--safe-top)) 12px calc(12px + var(--safe-bottom)); }
+    .fin-card { padding: 11px 13px 11px; gap: 8px; }
+    .fin-title { font-size: 18.5px; }
+    .letter-body { font-size: 12.1px; line-height: 1.40; gap: 6px; min-height: 0; }
+    .letter-sign { font-size: 13.5px; }
   }
 </style>
 </head>
@@ -1625,6 +1635,7 @@
       sleepMode = !!on;
       setMode(mode);
     }
+    function clearBursts() { bursts = []; bfs = []; shoots = []; }
     function setParallax(ox, oy) { pOffX = ox; pOffY = oy; }
     function drawHeart(x, y, s, col, a, rot = 0) {
       c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s);
@@ -1755,7 +1766,7 @@
       requestAnimationFrame(step);
     }
     resize(); window.addEventListener('resize', resize); requestAnimationFrame(step);
-    return { setMode, setSleep, setParallax, tapHearts, butterflies, firework, setSparklers: (v) => { sparkOn = !!v; }, dims: () => ({ W, H }) };
+    return { setMode, setSleep, setParallax, clearBursts, tapHearts, butterflies, firework, setSparklers: (v) => { sparkOn = !!v; }, dims: () => ({ W, H }) };
   })();
 
   /* ===== 4. 11 INTERACTIVE ANIMATED CHAPTERS + REAL PHOTOS ===== */
@@ -2322,7 +2333,6 @@
               ${svgHeart(14, 18, 0.55, '#EC8995', 'none')}
               ${s >= 1 ? `<circle cx="8" cy="-4" r="5" fill="#F9B8C2"/><circle cx="20" cy="-5" r="5" fill="#FDE092"/>` : ''}
             </g>
-            <rect x="132" y="160" width="0" height="0"/>
           `}
           ${ruslanSVG({ x: evening ? 168 : 112, y: 440, scale: 0.96, longHair: true, armR: evening ? 'hug' : 'bag', eyes: s >= 3 ? 'kiss' : 'normal', mouth: s >= 3 ? 'kiss' : 'smile', headTilt: s >= 3 ? 9 : 0, blush: 0.6 })}
           ${ksyushaSVG({ x: evening ? 222 : 262, y: 440, scale: 0.94, armL: evening ? 'hug' : 'reach', eyes: s >= 3 ? 'kiss' : 'happy', mouth: s >= 3 ? 'kiss' : 'smile', headTilt: s >= 3 ? -9 : 0, blush: 0.64, top: evening ? '#F5DFDF' : '#EAF4FA', bottom: '#58627A' })}
@@ -2664,17 +2674,19 @@
     else FX.setSparklers(false);
   }
 
+  let goTimer = null;
   function go(next) {
     if (next < 0 || next >= CHAPTERS.length) return;
     if (finaleOpen) closeFinale();
     Sound.pop();
+    clearTimeout(goTimer);
     sceneInner.classList.add('out');
-    setTimeout(() => {
+    goTimer = setTimeout(() => {
       idx = next; step = 0;
       FX.setMode(CHAPTERS[idx].fx);
       updateUI(true);
       sceneInner.classList.remove('out');
-    }, 190);
+    }, 180);
   }
 
   function advance(tapX, tapY) {
@@ -2727,7 +2739,12 @@
     finaleOpen = false;
     Sound.setFinale(false);
     FX.setSparklers(false);
+    FX.clearBursts();
     clearInterval(fwTimer); fwTimer = null;
+    $('lantern-layer').innerHTML = '';
+    $('sticker-rain').innerHTML = '';
+    $('egg-toast').classList.remove('show');
+    clearTimeout(eggT);
     finale.classList.remove('show');
     skyBar.classList.remove('show');
     sheet.style.display = 'flex';
@@ -2772,7 +2789,7 @@
 
   /* ===== Secret Vault (PIN: 2905, 27 real photos on 3 swipeable 3x3 pages) ===== */
   const PIN = '2905', PER_PAGE = 9;
-  let pin = '', unlocked = false, vPage = 0;
+  let pin = '', unlocked = false, pinLocked = false, vPage = 0, vpTimer = null;
   const vPages = Math.ceil(VAULT_KEYS.length / PER_PAGE);
   const pinDots = $('pin-dots'), vGrid = $('v-grid'), vpDots = $('vp-dots');
   function paintDots(err = false) {
@@ -2783,8 +2800,9 @@
   }
   function renderVaultPage(p) {
     vPage = Math.max(0, Math.min(vPages - 1, p));
+    clearTimeout(vpTimer);
     vGrid.classList.add('flip');
-    setTimeout(() => {
+    vpTimer = setTimeout(() => {
       const slice = VAULT_KEYS.slice(vPage * PER_PAGE, (vPage + 1) * PER_PAGE);
       vGrid.innerHTML = slice.map((pk, k) => {
         const ph = PHOTOS[pk];
@@ -2809,7 +2827,7 @@
     }
   });
   $('pad').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b || unlocked) return;
+    const b = e.target.closest('button'); if (!b || unlocked || pinLocked) return;
     const k = b.dataset.k;
     if (k === 'c') { pin = ''; paintDots(); Sound.pop(); return; }
     if (k === 'b') { pin = pin.slice(0, -1); paintDots(); Sound.pop(); return; }
@@ -2821,19 +2839,19 @@
         const { W, H } = FX.dims(); FX.tapHearts(W / 2, H * 0.42, 24); launchFw(true);
         setTimeout(() => { $('v-lock').style.display = 'none'; $('v-open').classList.add('on'); renderVaultPage(0); }, 200);
       } else if (pin === '1402') {
-        Sound.sparkle();
+        pinLocked = true; Sound.sparkle();
         const { W, H } = FX.dims(); FX.tapHearts(W / 2, H * 0.42, 14);
         showEgg('14 февраля — тот самый день, когда я кинул козу 🐐');
-        setTimeout(() => { pin = ''; paintDots(false); }, 320);
+        setTimeout(() => { pin = ''; pinLocked = false; paintDots(false); }, 340);
       } else if (pin === '1406') {
-        Sound.sparkle();
+        pinLocked = true; Sound.sparkle();
         const { W, H } = FX.dims(); FX.tapHearts(W / 2, H * 0.42, 14);
         showEgg('14 июня — день, когда мы официально стали парой ❤️');
-        setTimeout(() => { pin = ''; paintDots(false); }, 320);
+        setTimeout(() => { pin = ''; pinLocked = false; paintDots(false); }, 340);
       } else {
-        Sound.err(); paintDots(true);
+        pinLocked = true; Sound.err(); paintDots(true);
         pinDots.classList.remove('shake'); void pinDots.offsetWidth; pinDots.classList.add('shake');
-        setTimeout(() => { pin = ''; paintDots(false); }, 420);
+        setTimeout(() => { pin = ''; pinLocked = false; paintDots(false); }, 420);
       }
     }
   });
@@ -3129,20 +3147,21 @@
       ctx.restore();
     }
 
-    // Custom caption + date
+    // Custom caption + date (clamped maxWidth so text never collides with stamp)
     const txt = ($('pe-text').value || '').trim();
+    const st = PE_STAMPS[peStampIdx];
+    const maxCapW = st.id === 'none' ? W - 108 : W - 210;
     ctx.fillStyle = th.ink;
     ctx.font = 'italic 34px Georgia, serif';
     ctx.textAlign = 'left';
-    ctx.fillText(txt || 'наш 2026', 54, W + 24);
+    ctx.fillText(txt || 'наш 2026', 54, W + 24, maxCapW);
     if (peShowDate) {
       ctx.fillStyle = th.sub;
       ctx.font = '600 22px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillText(peCap + ' · 2026', 54, W + 62);
+      ctx.fillText(peCap + ' · 2026', 54, W + 62, maxCapW);
     }
 
     // Optional heart or real sticker stamp
-    const st = PE_STAMPS[peStampIdx];
     if (st.id === 'heart') {
       ctx.fillStyle = '#e57c8b';
       ctx.font = '56px sans-serif'; ctx.textAlign = 'right';
@@ -3360,6 +3379,10 @@
   window.addEventListener('keydown', (e) => {
     if ($('lantern-modal').classList.contains('show')) {
       if (e.key === 'Escape') $('lantern-modal').classList.remove('show');
+      return;
+    }
+    if ($('milestones').classList.contains('show')) {
+      if (e.key === 'Escape') $('milestones').classList.remove('show');
       return;
     }
     if ($('pol-editor').classList.contains('show')) {
