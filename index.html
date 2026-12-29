@@ -1419,32 +1419,30 @@
 
   function ruslanHairLongBack() {
     return `
-      <!-- Layered shoulder-length wolfcut/curtain back hair with outward-flared ends -->
-      <path d="M-21,-134 C-29,-122 -30,-106 -25,-95 C-28,-90 -24,-88 -19,-92 C-15,-90 -10,-93 -8,-96 C-3,-94 3,-94 8,-96 C10,-93 15,-90 19,-92 C24,-88 28,-90 25,-95 C30,-106 29,-122 21,-134 C20,-150 11,-157 0,-157 C-11,-157 -20,-150 -21,-134 Z"
+      <!-- Layered wolfcut back hair strictly BEHIND the neck with outward-flared ends -->
+      <path d="M-21,-134 C-28,-122 -28,-108 -23,-98 C-26,-93 -23,-91 -18,-94 C-14,-93 -9,-97 -6,-99 C-2,-98 2,-98 6,-99 C9,-97 14,-93 18,-94 C23,-91 26,-93 23,-98 C28,-108 28,-122 21,-134 C20,-148 11,-155 0,-155 C-11,-155 -20,-148 -21,-134 Z"
         fill="#5C3626" stroke="${INK}" stroke-width="1.55" stroke-linejoin="round"/>
-      <!-- Soft feathered flicks flaring outward near neck -->
-      <path d="M-24,-101 C-30,-96 -28,-90 -21,-92 M24,-101 C30,-96 28,-90 21,-92"
-        fill="none" stroke="#5C3626" stroke-width="2.6" stroke-linecap="round"/>
+      <!-- Soft feathered flicks flaring outward beside the neck -->
+      <path d="M-22,-103 C-28,-98 -26,-92 -20,-94 M22,-103 C28,-98 26,-92 20,-94"
+        fill="none" stroke="#5C3626" stroke-width="2.4" stroke-linecap="round"/>
     `;
   }
 
   function ruslanHairLongFront() {
     return `
-      <!-- Left flowing middle-part curtain sweep framing cheekbone -->
-      <path d="M0,-153 C-4,-161 -16,-160 -23,-148 C-29,-137 -29,-120 -24,-105 C-22,-98 -18,-95 -15,-97 C-19,-107 -19,-120 -16,-130 C-13,-139 -6,-143 0,-148 Z"
-        fill="#724632" stroke="${INK}" stroke-width="1.55" stroke-linejoin="round"/>
-      <!-- Right flowing middle-part curtain sweep framing cheekbone -->
-      <path d="M0,-153 C4,-161 16,-160 23,-148 C29,-137 29,-120 24,-105 C22,-98 18,-95 15,-97 C19,-107 19,-120 16,-130 C13,-139 6,-143 0,-148 Z"
-        fill="#724632" stroke="${INK}" stroke-width="1.55" stroke-linejoin="round"/>
-      <!-- Delicate wispy face-framing strands like reference -->
-      <path d="M-2,-149 C-7,-142 -12,-135 -14,-125 C-15,-118 -13,-110 -15,-104" fill="none" stroke="#4D2C1E" stroke-width="1.2" stroke-linecap="round" opacity="0.72"/>
-      <path d="M2,-149 C7,-142 12,-135 14,-125 C15,-118 13,-110 15,-104" fill="none" stroke="#4D2C1E" stroke-width="1.2" stroke-linecap="round" opacity="0.72"/>
+      <!-- Natural flatter crown + flowing curtain sweep framing cheekbone -->
+      <path d="M0,-152 C-4,-157 -15,-156 -22,-146 C-27,-136 -27,-121 -22,-107 C-20,-102 -17,-99 -15,-101 C-18,-109 -18,-121 -15,-131 C-12,-139 -6,-143 0,-148 Z"
+        fill="#724632" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M0,-152 C4,-157 15,-156 22,-146 C27,-136 27,-121 22,-107 C20,-102 17,-99 15,-101 C18,-109 18,-121 15,-131 C12,-139 6,-143 0,-148 Z"
+        fill="#724632" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>
+      <!-- Subtle wispy face-framing strands -->
+      <path d="M-2,-149 C-7,-142 -12,-135 -14,-125 C-15,-118 -13,-110 -15,-104" fill="none" stroke="#4D2C1E" stroke-width="1.1" stroke-linecap="round" opacity="0.65"/>
+      <path d="M2,-149 C7,-142 12,-135 14,-125 C15,-118 13,-110 15,-104" fill="none" stroke="#4D2C1E" stroke-width="1.1" stroke-linecap="round" opacity="0.65"/>
       <!-- Warm sunlit auburn-chestnut highlights -->
-      <path d="M-4,-153 C-12,-152 -19,-144 -22,-132" fill="none" stroke="#AC7252" stroke-width="2.6" stroke-linecap="round" opacity="0.90"/>
-      <path d="M4,-153 C12,-152 19,-144 22,-132" fill="none" stroke="#AC7252" stroke-width="2.6" stroke-linecap="round" opacity="0.90"/>
-      <path d="M-23,-122 C-23,-114 -21,-108 -19,-103 M23,-122 C23,-114 21,-108 19,-103" fill="none" stroke="#9B6649" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+      <path d="M-4,-152 C-12,-151 -18,-143 -21,-132" fill="none" stroke="#AC7252" stroke-width="2.4" stroke-linecap="round" opacity="0.88"/>
+      <path d="M4,-152 C12,-151 18,-143 21,-132" fill="none" stroke="#AC7252" stroke-width="2.4" stroke-linecap="round" opacity="0.88"/>
       <!-- Natural center part line -->
-      <path d="M0,-156 L0,-147" stroke="#3B2014" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M0,-155 L0,-147" stroke="#3B2014" stroke-width="1.35" stroke-linecap="round"/>
     `;
   }
 
@@ -1498,8 +1496,8 @@
       <path d="M-16,-102 Q0,-91 16,-102" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/>
       ${scarf ? `<path d="M-16,-104 Q0,-94 16,-104 C18,-98 16,-92 12,-91 Q0,-87 -12,-91 C-16,-92 -18,-98 -16,-104 Z" fill="${scarf}" stroke="${INK}" stroke-width="1.5"/><path d="M5,-94 L12,-66 L3,-64 L-2,-91 Z" fill="${scarf}" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>` : ''}
       <g transform="rotate(${headTilt},0,-108)">
-        <rect x="-6.2" y="-110" width="12.4" height="12" rx="5" fill="#EAC3AC" stroke="${INK}" stroke-width="1.5"/>
         ${longHair ? ruslanHairLongBack() : `<circle cx="-19" cy="-124" r="4.5" fill="#F2CCB5" stroke="${INK}" stroke-width="1.5"/><circle cx="19" cy="-124" r="4.5" fill="#F2CCB5" stroke="${INK}" stroke-width="1.5"/>`}
+        <rect x="-6.2" y="-110" width="12.4" height="14" rx="5" fill="#EAC3AC" stroke="${INK}" stroke-width="1.5"/>
         <path d="M-18.8,-132 C-19.6,-116 -12.6,-104.5 0,-104.5 C12.6,-104.5 19.6,-116 18.8,-132 C18.8,-145 10.6,-152 0,-152 C-10.6,-152 -18.8,-145 -18.8,-132 Z" fill="#F9DAC6" stroke="${INK}" stroke-width="1.65"/>
         <path d="M-9.6,-130 Q-6,-132 -2.6,-130.5 M2.6,-130.5 Q6,-132 9.6,-130" fill="none" stroke="#4D2F21" stroke-width="1.5" stroke-linecap="round"/>
         <ellipse cx="-10.8" cy="-119" rx="4.2" ry="2.3" fill="#F08A8C" opacity="${blush}"/>
