@@ -66,6 +66,45 @@
     display: flex;
     flex-direction: column;
     background: var(--bg);
+    --px: 0px;
+    --py: 0px;
+  }
+
+  /* Warm amber sleepy-evening veil (Idea #8) */
+  #night-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 48;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 50% 42%, rgba(255, 168, 86, 0.08), transparent 62%),
+      rgba(24, 10, 4, 0.32);
+    opacity: 0;
+    transition: opacity 0.75s ease;
+  }
+  #app.sleep-mode #night-veil { opacity: 1; }
+  #app.sleep-mode #sky { filter: brightness(0.76) saturate(0.84) sepia(0.18); }
+
+  /* Falling sticker-rain overlay (Idea #1) */
+  #sticker-rain {
+    position: absolute;
+    inset: 0;
+    z-index: 68;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .rain-stk {
+    position: absolute;
+    top: -90px;
+    border-radius: 12px;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.36));
+    animation: stkFall linear forwards;
+  }
+  @keyframes stkFall {
+    0% { transform: translateY(0) rotate(var(--r0, 0deg)) scale(0.82); opacity: 0; }
+    12% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { transform: translateY(calc(100dvh + 130px)) rotate(var(--r1, 24deg)) scale(1.04); opacity: 0; }
   }
 
   @media (min-width: 520px) and (min-height: 700px) {
@@ -88,12 +127,13 @@
 
   #sky-glow {
     position: absolute;
-    inset: 0;
+    inset: -14px;
     z-index: 2;
     pointer-events: none;
     background:
       radial-gradient(ellipse at 50% 22%, rgba(255, 232, 204, 0.22), transparent 56%),
       radial-gradient(ellipse at 50% 96%, rgba(12, 8, 22, 0.34), transparent 52%);
+    transform: translate3d(calc(var(--px) * -0.9), calc(var(--py) * -0.9), 0);
     transition: opacity 0.8s ease;
   }
 
@@ -158,15 +198,15 @@
   }
   #hud.light .hud-month { text-shadow: 0 1px 6px rgba(255, 250, 244, 0.42); }
   .hud-date { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .hud-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .hud-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
   .live-badge {
     display: inline-flex; align-items: center; gap: 5px;
-    font-size: 10.2px; font-weight: 650;
+    font-size: 9.8px; font-weight: 650;
     color: rgba(255, 248, 238, 0.92);
     background: rgba(18, 14, 28, 0.42);
     border: 1px solid rgba(255, 246, 236, 0.18);
-    padding: 4px 9px; border-radius: 999px;
+    padding: 4px 8px; border-radius: 999px;
     font-variant-numeric: tabular-nums;
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     white-space: nowrap;
@@ -183,21 +223,26 @@
     animation: pulse 2s ease-in-out infinite;
   }
 
-  #sound-btn {
-    width: 33px; height: 33px; border-radius: 50%;
+  #sound-btn, #night-btn {
+    width: 31px; height: 31px; border-radius: 50%;
     border: 1px solid rgba(255, 246, 236, 0.22);
     background: rgba(18, 14, 28, 0.42);
     color: #fff8f0;
     display: grid; place-items: center; cursor: pointer;
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    transition: transform 0.16s ease, opacity 0.2s ease;
+    transition: transform 0.16s ease, opacity 0.2s ease, background 0.25s ease, color 0.25s ease;
   }
-  #hud.light #sound-btn {
+  #hud.light #sound-btn, #hud.light #night-btn {
     color: #35242c;
     background: rgba(255, 250, 244, 0.56);
     border-color: rgba(62, 42, 48, 0.15);
   }
-  #sound-btn:active { transform: scale(0.9); }
+  #night-btn.on {
+    background: rgba(243, 198, 118, 0.28);
+    border-color: rgba(243, 198, 118, 0.55);
+    color: #ffe3a3;
+  }
+  #sound-btn:active, #night-btn:active { transform: scale(0.9); }
   #sound-btn.muted { opacity: 0.52; }
   .eq { display: flex; align-items: center; gap: 2px; height: 12px; }
   .eq i { display: block; width: 2px; border-radius: 2px; background: currentColor; animation: eq 1.1s ease-in-out infinite; }
@@ -222,9 +267,10 @@
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    transition: opacity 0.26s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translate3d(calc(var(--px) * 0.65), calc(var(--py) * 0.45), 0);
+    transition: opacity 0.26s ease;
   }
-  #scene-inner.out { opacity: 0; transform: translateY(10px) scale(0.985); }
+  #scene-inner.out { opacity: 0; }
 
   .stage-svg {
     width: 100%;
@@ -461,6 +507,10 @@
   }
   #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(1.03); }
 
+  .cover-parallax {
+    transform: translate3d(calc(var(--px) * 0.9), calc(var(--py) * 0.7), 0);
+    will-change: transform;
+  }
   .cover-halo {
     position: relative;
     background: #fcf6ee;
@@ -764,13 +814,59 @@
   .lb-th.on { opacity: 1; border-color: var(--accent); transform: scale(1.08); }
   .lb-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-  .lb-controls { display: flex; align-items: center; gap: 10px; }
+  .lb-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
   .lb-controls button {
-    height: 38px; min-width: 40px; padding: 0 15px; border-radius: 999px;
+    height: 38px; min-width: 40px; padding: 0 14px; border-radius: 999px;
     border: 1px solid rgba(255, 246, 236, 0.22);
     background: rgba(255, 248, 240, 0.11); color: var(--ink);
-    font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
   }
+  .lb-controls button.pol-btn {
+    background: rgba(243, 204, 142, 0.22);
+    border-color: rgba(243, 204, 142, 0.48);
+    color: #fce3b7;
+  }
+
+  /* ===== Interactive Polaroid Editor (Idea #4) ===== */
+  #pol-editor {
+    position: absolute; inset: 0; z-index: 78;
+    background: rgba(11, 9, 19, 0.94);
+    backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 11px; padding: calc(18px + var(--safe-top)) 16px calc(18px + var(--safe-bottom));
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 0.24s ease, visibility 0s linear 0.24s;
+  }
+  #pol-editor.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.24s ease, visibility 0s linear 0s; }
+  #pe-cv {
+    width: min(74vw, 272px); height: auto; border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  }
+  .pe-panel {
+    width: 100%; max-width: 332px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  #pe-text {
+    width: 100%; height: 38px; border-radius: 12px;
+    border: 1px solid rgba(255, 245, 232, 0.20);
+    background: rgba(255, 248, 240, 0.08);
+    color: #fffaf3; font-family: inherit; font-size: 13.5px;
+    padding: 0 12px; outline: none;
+    -webkit-user-select: text; user-select: text;
+  }
+  #pe-text::placeholder { color: rgba(246, 236, 226, 0.44); }
+  .pe-row { display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap; }
+  .pe-sw {
+    width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
+    border: 2px solid rgba(255, 246, 236, 0.24); padding: 0;
+  }
+  .pe-sw.on { border-color: var(--accent); transform: scale(1.12); }
+  .pe-chip {
+    height: 30px; padding: 0 11px; border-radius: 999px;
+    border: 1px solid var(--line); background: rgba(255, 248, 240, 0.08);
+    color: var(--ink); font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .pe-chip.on { background: rgba(243, 204, 142, 0.24); border-color: rgba(243, 204, 142, 0.55); color: #fce3b7; }
 
   /* ===== SVG Micro-Animations (outer <g transform> NEVER shares CSS animation class!) ===== */
   .breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: breathe 3.8s ease-in-out infinite; }
@@ -786,8 +882,74 @@
   .eye-blink-b { transform-box: fill-box; transform-origin: 50% 50%; animation: eyeBlink 5.4s ease-in-out infinite 1.9s; }
   .steam { animation: steamRise 3.2s ease-in-out infinite; }
   .steam-2 { animation: steamRise 3.2s ease-in-out infinite 1.4s; }
+  .ecg-line { stroke-dasharray: 96; stroke-dashoffset: 96; animation: ecgDraw 2.1s linear infinite; }
+  .drip-drop { animation: dripFall 1.9s ease-in infinite; }
   .ripple { transform-box: fill-box; transform-origin: 50% 50%; animation: ripple 2.6s ease-out infinite; }
   .ripple-2 { transform-box: fill-box; transform-origin: 50% 50%; animation: ripple 2.6s ease-out infinite 1.3s; }
+  @keyframes ecgDraw { 0% { stroke-dashoffset: 96; opacity: 0.4; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { stroke-dashoffset: -96; opacity: 0.25; } }
+  @keyframes dripFall { 0% { transform: translateY(0); opacity: 0.95; } 75% { transform: translateY(14px); opacity: 0.9; } 100% { transform: translateY(17px); opacity: 0; } }
+
+  /* Sky wish lanterns & Quotes/Reasons toggle */
+  #lantern-layer {
+    position: absolute; inset: 0; z-index: 10; pointer-events: none; overflow: hidden;
+  }
+  .sky-lantern {
+    position: absolute; bottom: -90px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    animation: lanternRise linear forwards;
+    filter: drop-shadow(0 0 14px rgba(255, 198, 118, 0.55));
+  }
+  .lantern-body {
+    width: 34px; height: 42px;
+    border-radius: 10px 10px 7px 7px;
+    background: linear-gradient(180deg, #ffd48a 0%, #ff9f58 68%, #f0764c 100%);
+    border: 1px solid rgba(255, 240, 200, 0.65);
+    position: relative;
+  }
+  .lantern-body::after {
+    content: ''; position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%);
+    width: 8px; height: 10px; border-radius: 50%;
+    background: radial-gradient(circle, #fff8d6 0%, #ffcf64 65%, transparent 100%);
+  }
+  .lantern-lbl {
+    font-size: 9px; font-weight: 600; color: #ffe8c2;
+    background: rgba(18, 12, 26, 0.55); padding: 2px 7px; border-radius: 999px;
+    white-space: nowrap; max-width: 140px; overflow: hidden; text-overflow: ellipsis;
+  }
+  @keyframes lanternRise {
+    0% { transform: translateY(0) translateX(0) rotate(-2deg); opacity: 0; }
+    10% { opacity: 0.96; }
+    50% { transform: translateY(-48dvh) translateX(var(--lx, 12px)) rotate(2deg); }
+    88% { opacity: 0.92; }
+    100% { transform: translateY(-108dvh) translateX(calc(var(--lx, 12px) * -0.5)) rotate(-1deg); opacity: 0; }
+  }
+  #lantern-modal {
+    position: absolute; inset: 0; z-index: 79;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    background: rgba(10, 8, 18, 0.66);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 0.24s ease, visibility 0s linear 0.24s;
+  }
+  #lantern-modal.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.24s ease, visibility 0s linear 0s; }
+  .ln-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .sub-tabs {
+    display: flex; gap: 4px; background: rgba(255, 248, 240, 0.055);
+    border: 1px solid var(--line-soft); border-radius: 999px; padding: 2px;
+  }
+  .sub-tab {
+    flex: 1 1 0; height: 28px; border: none; border-radius: 999px;
+    background: transparent; color: var(--muted); font-family: inherit;
+    font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .sub-tab.on { background: rgba(234, 152, 162, 0.24); color: #ffd9de; }
+  .reason-card {
+    padding: 20px 16px; border-radius: 18px; text-align: center;
+    background: rgba(243, 204, 142, 0.09); border: 1px solid rgba(243, 204, 142, 0.24);
+    display: flex; flex-direction: column; gap: 8px; min-height: 112px; justify-content: center;
+  }
+  .reason-card p { font-family: 'Georgia', serif; font-size: 15.5px; line-height: 1.42; color: #fffaf3; }
+  .reason-card span { font-size: 10px; color: var(--faint); font-variant-numeric: tabular-nums; }
   .move-group { transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease; }
   .fade-el { transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
   .sep-pic-hit { cursor: pointer; }
@@ -850,6 +1012,9 @@
         </div>
         <div class="hud-right">
           <div class="live-badge" id="live-badge-top" style="cursor:pointer" title="Наши даты"><span class="live-dot"></span><span id="live-mini">…</span></div>
+          <button id="night-btn" aria-label="Сонный режим" title="Сонный вечер">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+          </button>
           <button id="sound-btn" aria-label="Звук"><div class="eq"><i></i><i></i><i></i></div></button>
         </div>
       </div>
@@ -929,8 +1094,21 @@
         </div>
 
         <div class="panel" id="p-quotes">
-          <div class="q-list" id="q-list"></div>
-          <button class="cta-btn subtle" id="q-shuffle" style="height:36px;font-size:12px">Показать другие</button>
+          <div class="sub-tabs">
+            <button class="sub-tab on" id="st-quotes">Цитаты</button>
+            <button class="sub-tab" id="st-reasons">Почему люблю</button>
+          </div>
+          <div id="sub-quotes-wrap" style="display:flex;flex-direction:column;gap:8px">
+            <div class="q-list" id="q-list"></div>
+            <button class="cta-btn subtle" id="q-shuffle" style="height:36px;font-size:12px">Показать другие</button>
+          </div>
+          <div id="sub-reasons-wrap" style="display:none;flex-direction:column;gap:10px">
+            <div class="reason-card">
+              <p id="reason-text">…</p>
+              <span id="reason-count">1 / 24</span>
+            </div>
+            <button class="cta-btn" id="reason-next" style="height:38px;font-size:12.5px">Ещё причина ♥</button>
+          </div>
         </div>
 
         <div class="panel" id="p-stats">
@@ -956,22 +1134,44 @@
 
         <div class="fin-actions">
           <button class="cta-btn subtle" id="sky-btn">Салют</button>
+          <button class="cta-btn subtle" id="hug-btn">Обнять</button>
           <button class="cta-btn" id="restart-btn">Сначала</button>
         </div>
       </div>
     </div>
 
     <div id="sky-bar">
-      <button id="bar-letter">Открыть письмо</button>
-      <button class="gold" id="bar-fw">Ещё салют</button>
+      <button id="bar-letter">Письмо</button>
+      <button class="gold" id="bar-fw">Салют</button>
+      <button id="bar-lantern">Фонарик</button>
       <button id="bar-restart">↺</button>
+    </div>
+
+    <!-- Wish Lantern Modal -->
+    <div id="lantern-modal">
+      <div class="ms-card">
+        <h2 class="ms-title">Загадать желание</h2>
+        <input id="ln-input" type="text" maxlength="42" placeholder="Напиши желание на 2027…" style="width:100%;height:38px;border-radius:12px;border:1px solid rgba(255,245,232,0.2);background:rgba(255,248,240,0.08);color:#fffaf3;font-family:inherit;font-size:13px;padding:0 12px;outline:none;-webkit-user-select:text;user-select:text">
+        <div class="ln-chips">
+          <button class="pe-chip ln-chip">сходить на коньки</button>
+          <button class="pe-chip ln-chip">больше поездок</button>
+          <button class="pe-chip ln-chip">быть рядом</button>
+          <button class="pe-chip ln-chip">1000 новых фото</button>
+        </div>
+        <div class="fin-actions">
+          <button class="cta-btn subtle" id="ln-close">Отмена</button>
+          <button class="cta-btn" id="ln-send">Запустить</button>
+        </div>
+      </div>
     </div>
 
     <!-- Cover / Splash -->
     <div id="splash">
-      <div class="cover-halo">
-        <div class="cover-photo"><img id="cover-img" src="" alt="Мы"></div>
-        <div class="cover-cap">18.09.2026</div>
+      <div class="cover-parallax">
+        <div class="cover-halo">
+          <div class="cover-photo"><img id="cover-img" src="" alt="Мы"></div>
+          <div class="cover-cap">18.09.2026</div>
+        </div>
       </div>
       <div class="cover-kicker">14.02.2026 — 01.01.2027</div>
       <h1 class="cover-title" id="cover-title">наш 2026</h1>
@@ -1005,10 +1205,37 @@
       <div class="lb-strip" id="lb-strip"></div>
       <div class="lb-controls">
         <button id="lb-prev" aria-label="Предыдущее">‹</button>
+        <button class="pol-btn" id="lb-edit">Полароид</button>
         <button id="lb-close">Закрыть</button>
         <button id="lb-next" aria-label="Следующее">›</button>
       </div>
     </div>
+
+    <!-- Polaroid Editor Modal (Idea #4) -->
+    <div id="pol-editor">
+      <canvas id="pe-cv" width="600" height="740"></canvas>
+      <div class="pe-panel">
+        <input id="pe-text" type="text" maxlength="40" placeholder="Подпись (например, люблю тебя)">
+        <div class="pe-row">
+          <button class="pe-sw on" data-th="cream" style="background:#fcf7f0" aria-label="Кремовый"></button>
+          <button class="pe-sw" data-th="rose" style="background:#f5dce0" aria-label="Розовый"></button>
+          <button class="pe-sw" data-th="gold" style="background:#f5e6cb" aria-label="Золотой"></button>
+          <button class="pe-sw" data-th="night" style="background:#1c1728" aria-label="Ночной"></button>
+          <button class="pe-chip on" id="pe-date-btn">Дата</button>
+          <button class="pe-chip on" id="pe-tape-btn">Скотч</button>
+          <button class="pe-chip" id="pe-stamp-btn">Штамп: ♥</button>
+        </div>
+        <div class="fin-actions">
+          <button class="cta-btn subtle" id="pe-close">Назад</button>
+          <button class="cta-btn" id="pe-save">Сохранить PNG</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Warm Sleep Mode Overlay, Lanterns & Sticker Rain Layer -->
+    <div id="lantern-layer"></div>
+    <div id="night-veil"></div>
+    <div id="sticker-rain"></div>
   </div>
 </div>
 
@@ -1021,7 +1248,7 @@
 
   /* ===== 1. GENTLE PROCEDURAL WEB AUDIO ===== */
   const Sound = (() => {
-    let ctx, master, bus, delay, muted = false, started = false, timer, ci = 0, step = 0, fin = false;
+    let ctx, master, lp, bus, delay, muted = false, started = false, timer, ci = 0, step = 0, fin = false, sleep = false;
     const C = [
       [174.61, 220, 261.63, 329.63, 440, 523.25],
       [164.81, 196, 246.94, 293.66, 392, 493.88],
@@ -1041,7 +1268,7 @@
       try {
         ctx = new AC();
         master = ctx.createGain(); master.gain.value = 0.0001;
-        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1950;
+        lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = sleep ? 1150 : 1950;
         bus = ctx.createGain(); bus.gain.value = 0.58;
         delay = ctx.createDelay(1); delay.delayTime.value = 0.4;
         const fb = ctx.createGain(); fb.gain.value = 0.28;
@@ -1086,7 +1313,28 @@
       master.gain.cancelScheduledValues(t);
       master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), t);
       master.gain.linearRampToValueAtTime(muted ? 0.0001 : 0.72, t + 1.1);
-      if (!started) { started = true; tick(); timer = setInterval(tick, 600); }
+      if (!started) { started = true; tick(); timer = setInterval(tick, sleep ? 900 : 600); }
+    }
+    function setSleep(on) {
+      sleep = !!on;
+      if (lp && ctx) lp.frequency.setTargetAtTime(sleep ? 1150 : 1950, ctx.currentTime, 0.35);
+      if (started) { clearInterval(timer); timer = setInterval(tick, sleep ? 900 : 600); }
+    }
+    function heartbeat() {
+      try { if (navigator.vibrate) navigator.vibrate([45, 95, 32, 260, 45, 95, 32]); } catch {}
+      if (!ctx || muted || ctx.state !== 'running') return;
+      [0, 0.145, 0.56, 0.705].forEach((off, i) => {
+        const t = ctx.currentTime + off, o = ctx.createOscillator(), g = ctx.createGain();
+        const peak = i % 2 === 0 ? 0.16 : 0.10;
+        o.type = 'sine';
+        o.frequency.setValueAtTime(i % 2 === 0 ? 64 : 52, t);
+        o.frequency.exponentialRampToValueAtTime(34, t + 0.12);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(peak, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+        o.connect(g); g.connect(master);
+        o.start(t); o.stop(t + 0.18);
+      });
     }
     function toggle() {
       if (!ensure()) return true;
@@ -1122,7 +1370,7 @@
       if (document.hidden) master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
       else if (!muted && started) { if (ctx.state === 'suspended') ctx.resume().catch(() => {}); master.gain.setTargetAtTime(0.72, ctx.currentTime, 0.25); }
     });
-    return { start, toggle, pop, type, sparkle, err, fw, setFinale: (v) => { fin = !!v; } };
+    return { start, toggle, pop, type, sparkle, err, fw, heartbeat, setSleep, setFinale: (v) => { fin = !!v; } };
   })();
 
   /* ===== 2. UPGRADED FLORENCE-STYLE CHARACTER SYSTEM =====
@@ -1347,7 +1595,7 @@
   /* ===== 3. UPGRADED PARTICLE / BUTTERFLY / SPARKLER / FIREWORK CANVAS ===== */
   const FX = (() => {
     const cv = document.getElementById('fx'), c = cv.getContext('2d');
-    let W = 390, H = 844, DPR = 1, mode = 'stars';
+    let W = 390, H = 844, DPR = 1, mode = 'stars', sleepMode = false, pOffX = 0, pOffY = 0;
     let amb = [], bursts = [], bfs = [], shoots = [], sparkOn = false, nextS = 0;
 
     function resize() {
@@ -1369,9 +1617,15 @@
     }
     function setMode(m) {
       mode = m; amb = []; bfs = []; sparkOn = false;
-      const n = m === 'rain' ? 54 : m === 'snow' ? 46 : m === 'petals' ? 20 : m === 'leaves' ? 18 : 28;
-      for (let i = 0; i < n; i++) amb.push(mkAmb(m, true));
+      const eff = sleepMode ? 'stars' : m;
+      const n = eff === 'rain' ? 54 : eff === 'snow' ? 46 : eff === 'petals' ? 20 : eff === 'leaves' ? 18 : (sleepMode ? 36 : 28);
+      for (let i = 0; i < n; i++) amb.push(mkAmb(eff, true));
     }
+    function setSleep(on) {
+      sleepMode = !!on;
+      setMode(mode);
+    }
+    function setParallax(ox, oy) { pOffX = ox; pOffY = oy; }
     function drawHeart(x, y, s, col, a, rot = 0) {
       c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s);
       c.globalAlpha = Math.max(0, a); c.fillStyle = col;
@@ -1433,8 +1687,9 @@
           c.fillStyle = `rgba(255,232,160,${p.op * tw})`; c.beginPath(); c.arc(p.x, p.y, p.r * 2.1, 0, 6.28); c.fill();
           c.fillStyle = `rgba(255,250,224,${tw})`; c.beginPath(); c.arc(p.x, p.y, p.r * 0.75, 0, 6.28); c.fill();
         } else {
-          const tw = 0.22 + 0.78 * Math.abs(Math.sin(t * 1.35 + p.ph));
-          c.fillStyle = `rgba(255,247,226,${p.op * tw})`; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.28); c.fill();
+          const tw = 0.22 + 0.78 * Math.abs(Math.sin(t * (sleepMode ? 0.75 : 1.35) + p.ph));
+          c.fillStyle = `rgba(255,244,218,${p.op * tw * (sleepMode ? 1.05 : 1)})`;
+          c.beginPath(); c.arc(p.x + pOffX * 0.45, p.y + pOffY * 0.45, p.r, 0, 6.28); c.fill();
         }
       }
       // Exact pixel-anchored sparklers from SVG tip markers
@@ -1500,7 +1755,7 @@
       requestAnimationFrame(step);
     }
     resize(); window.addEventListener('resize', resize); requestAnimationFrame(step);
-    return { setMode, tapHearts, butterflies, firework, setSparklers: (v) => { sparkOn = !!v; }, dims: () => ({ W, H }) };
+    return { setMode, setSleep, setParallax, tapHearts, butterflies, firework, setSparklers: (v) => { sparkOn = !!v; }, dims: () => ({ W, H }) };
   })();
 
   /* ===== 4. 11 INTERACTIVE ANIMATED CHAPTERS + REAL PHOTOS ===== */
@@ -1516,7 +1771,7 @@
     ],
     [
       { who: 'me', t: 'я чимин', tm: '20:59' },
-      { who: 'her', t: 'п*здец · ты руслан', tm: '21:01' },
+      { who: 'her', t: 'ого · ты руслан', tm: '21:01' },
       { who: 'me', t: 'давай поменяемся', tm: '21:01' }
     ]
   ];
@@ -1534,20 +1789,55 @@
       render: (s) => {
         const met = s >= 3, rX = met ? 150 : 88, kX = met ? 240 : 302;
         return `<svg class="stage-svg" viewBox="0 0 390 470" preserveAspectRatio="xMidYMax meet">
-          ${coupleHalo(195, 290, met ? 128 : 96, met ? 0.24 : 0.14)}
+          <!-- Cozy bedroom window with night sky & crescent moon -->
+          <g opacity="0.92">
+            <rect x="136" y="180" width="118" height="106" rx="10" fill="#17112A" stroke="#4B385C" stroke-width="2"/>
+            <path d="M168,200 A14,14 0 1,0 182,222 A11,11 0 1,1 168,200 Z" fill="#FFF0C4"/>
+            <circle cx="212" cy="202" r="1.6" fill="#FFF6DC" class="blink-light"/>
+            <circle cx="232" cy="224" r="1.3" fill="#FFF6DC" class="blink-light-2"/>
+            <circle cx="156" cy="242" r="1.2" fill="#FFF6DC" class="blink-light-3"/>
+            <rect x="148" y="256" width="18" height="30" fill="#2A1F42"/><rect x="172" y="244" width="22" height="42" fill="#23193A"/>
+            <rect x="200" y="258" width="16" height="28" fill="#2A1F42"/><rect x="220" y="248" width="20" height="38" fill="#23193A"/>
+            <rect x="176" y="254" width="3" height="4" fill="#FCE29F" opacity="0.7"/><rect x="226" y="262" width="3" height="4" fill="#FCE29F" opacity="0.55"/>
+            <line x1="195" y1="180" x2="195" y2="286" stroke="#4B385C" stroke-width="2"/>
+            <line x1="136" y1="233" x2="254" y2="233" stroke="#4B385C" stroke-width="2"/>
+            <rect x="128" y="284" width="134" height="6" rx="3" fill="#5A4268"/>
+          </g>
+          <!-- Bookshelf & tiny framed poster -->
+          <g opacity="${met ? 0.42 : 0.85}">
+            <rect x="28" y="220" width="76" height="8" rx="2" fill="#4C3554"/>
+            <rect x="34" y="198" width="9" height="22" rx="1.5" fill="#D5868F"/>
+            <rect x="44" y="194" width="8" height="26" rx="1.5" fill="#829DB8"/>
+            <rect x="53" y="200" width="10" height="20" rx="1.5" fill="#E8BE7C"/>
+            <rect x="78" y="204" width="18" height="16" rx="3" fill="#B67C64"/>
+            <path d="M87,204 Q82,191 76,196 Q84,199 87,204 Q90,190 98,195 Q90,198 87,204 Z" fill="#6F9F7C"/>
+            <rect x="286" y="194" width="52" height="64" rx="5" fill="#2E2242" stroke="#5A4268" stroke-width="1.6"/>
+            ${svgHeart(312, 224, 0.9, '#D88296', 'none')}
+            <line x1="296" y1="244" x2="328" y2="244" stroke="rgba(255,244,230,0.35)" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          ${coupleHalo(195, 300, met ? 132 : 96, met ? 0.24 : 0.14)}
           <path d="M-220,432 Q195,408 610,432 L610,640 L-220,640 Z" fill="#281b36"/>
           <path d="M-220,438 Q195,418 610,438 L610,640 L-220,640 Z" fill="#392848"/>
+          <ellipse cx="195" cy="442" rx="138" ry="12" fill="rgba(182,130,148,0.18)"/>
+          <!-- Glowing signal arc between phones before they meet -->
+          ${!met && s >= 1 ? `<path d="M108,354 Q195,280 282,354" fill="none" stroke="rgba(243,204,142,0.52)" stroke-width="1.8" stroke-dasharray="5 5" class="blink-light"/>` : ''}
+          <!-- Detailed PC setup -->
           <g class="fade-el" opacity="${met ? 0.48 : 1}">
-            <rect x="295" y="368" width="70" height="58" rx="6" fill="#241B31" stroke="${INK}" stroke-width="1.6"/>
-            <rect x="334" y="334" width="26" height="44" rx="5" fill="#1F192E" stroke="${INK}" stroke-width="1.5"/>
-            <rect x="339" y="341" width="16" height="22" rx="3" fill="#7DE0E6" opacity="0.78" class="blink-light"/>
-            <rect x="339" y="367" width="16" height="4" rx="2" fill="#F294D0" class="blink-light-2"/>
-            <rect x="298" y="340" width="32" height="24" rx="4" fill="#B593EE" stroke="${INK}" stroke-width="1.5"/>
-            <rect x="301" y="343" width="26" height="18" rx="2" fill="#F2DCFF" opacity="0.90"/>
+            <rect x="292" y="368" width="76" height="60" rx="6" fill="#241B31" stroke="${INK}" stroke-width="1.6"/>
+            <rect x="298" y="376" width="64" height="6" rx="2" fill="#382B4B"/>
+            <rect x="334" y="330" width="28" height="44" rx="5" fill="#1D172B" stroke="${INK}" stroke-width="1.5"/>
+            <circle cx="348" cy="344" r="7" fill="none" stroke="#7DE0E6" stroke-width="2" class="blink-light"/>
+            <circle cx="348" cy="360" r="7" fill="none" stroke="#F294D0" stroke-width="2" class="blink-light-2"/>
+            <rect x="294" y="334" width="36" height="27" rx="4" fill="#9E7DE6" stroke="${INK}" stroke-width="1.5"/>
+            <rect x="297" y="337" width="30" height="21" rx="2" fill="#F2DCFF" opacity="0.90"/>
+            <rect x="308" y="361" width="8" height="7" fill="#382B4B"/>
+            <rect x="297" y="366" width="30" height="3" rx="1.5" fill="#4A3A60"/>
           </g>
           <g opacity="${met ? 0.48 : 0.96}">
-            <g transform="translate(52,356)"><circle class="halo-pulse" cx="0" cy="0" r="38" fill="rgba(255,212,150,0.24)"/></g>
+            <g transform="translate(52,356)"><circle class="halo-pulse" cx="0" cy="0" r="42" fill="rgba(255,212,150,0.26)"/></g>
+            <polygon points="44,370 60,370 80,432 24,432" fill="rgba(255,212,150,0.08)"/>
             <rect x="49" y="368" width="6" height="60" rx="2" fill="#3B2B3F"/>
+            <rect x="39" y="426" width="26" height="5" rx="2.5" fill="#3B2B3F"/>
             <path d="M36,370 L68,370 L60,348 L44,348 Z" fill="#F4C782" stroke="${INK}" stroke-width="1.4"/>
           </g>
           <g class="fade-el" style="opacity:${met ? 1 : 0};transform:scale(${met ? 1 : 0.3});transform-origin:195px 268px">
@@ -1582,29 +1872,56 @@
         const kX = 114 + prog * 102, kY = kX >= 162 ? 320 : 435 - ((kX - 50) / 112) * 115;
         const gift = s >= 4;
         return `<svg class="stage-svg" viewBox="0 0 390 470" preserveAspectRatio="xMidYMax meet">
-          <g transform="translate(308,142)"><circle class="halo-pulse" cx="0" cy="0" r="56" fill="rgba(255,232,174,0.34)"/><circle cx="0" cy="0" r="34" fill="#FFE7AE"/></g>
-          ${softClouds('rgba(255,250,245,0.72)', 52)}
-          <path d="M-220,435 L65,285 L155,385 L245,260 L345,390 L610,335 L610,640 L-220,640 Z" fill="#C4D7E2"/>
+          <!-- Warm sun & gentle rays -->
+          <g transform="translate(308,148)">
+            <circle class="halo-pulse" cx="0" cy="0" r="64" fill="rgba(255,232,174,0.28)"/>
+            <circle cx="0" cy="0" r="46" fill="rgba(255,232,174,0.22)"/>
+            <circle cx="0" cy="0" r="32" fill="#FFE7AE"/>
+          </g>
+          ${softClouds('rgba(255,250,245,0.74)', 50)}
+          <!-- Distant birds -->
+          <g opacity="0.48" stroke="#42596C" stroke-width="1.5" fill="none" stroke-linecap="round">
+            <path d="M128,176 Q133,171 138,176 Q143,171 148,176"/>
+            <path d="M156,192 Q160,188 164,192 Q168,188 172,192"/>
+          </g>
+          <!-- Layered alpine ridges -->
+          <path d="M-220,425 L35,280 L125,365 L245,248 L355,375 L610,305 L610,640 L-220,640 Z" fill="#C4D7E2"/>
+          <path d="M-220,442 L72,340 L175,410 L278,318 L398,425 L610,375 L610,640 L-220,640 Z" fill="#A2C0CC" opacity="0.82"/>
+          <path d="M225,274 L245,248 L268,274 L256,269 L245,276 L234,268 Z" fill="#FFFBF5" opacity="0.85"/>
+          <path d="M18,296 L35,280 L54,298 L44,292 L35,299 L26,292 Z" fill="#FFFBF5" opacity="0.72"/>
+          <!-- Main PEAK mountain -->
           <path d="M-220,470 L50,435 L162,320 L282,320 L410,455 L610,470 L610,640 L-220,640 Z" fill="#7CA39C" stroke="${INK}" stroke-width="1.65" stroke-linejoin="round"/>
           <path d="M126,358 L162,320 L282,320 L306,344 L268,338 L236,346 L195,336 L158,352 Z" fill="#FCF7F1" opacity="0.94"/>
+          <!-- Pine silhouettes on mountain slopes -->
+          ${svgTreePine(48, 444, 0.44, '#4E7C76')}
+          ${svgTreePine(78, 434, 0.36, '#4E7C76')}
+          ${svgTreePine(326, 428, 0.42, '#4E7C76')}
+          ${svgTreePine(352, 442, 0.36, '#4E7C76')}
+          <!-- Dashed climbing trail up slope -->
+          <path d="M62,430 Q105,392 158,332" fill="none" stroke="rgba(255,250,244,0.65)" stroke-width="2" stroke-dasharray="4 6"/>
           <line x1="192" y1="320" x2="192" y2="192" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M192,194 L236,206 L192,218 Z" fill="#E88B96" stroke="${INK}" stroke-width="1.5"/>
-          <text x="207" y="209" font-size="8.6" font-weight="800" fill="#FFF" text-anchor="middle">PEAK</text>
+          <path d="M192,194 L238,206 L192,218 Z" fill="#E88B96" stroke="${INK}" stroke-width="1.5"/>
+          <text x="208" y="209" font-size="8.6" font-weight="800" fill="#FFF" text-anchor="middle">PEAK</text>
           <g class="fade-el" style="opacity:${gift ? 1 : 0};transform:translateY(${gift ? 0 : 16}px)">
             <g transform="translate(118,200)"><g class="bob">
               <line x1="0" y1="16" x2="14" y2="60" stroke="${INK}" stroke-width="0.9"/>
               <ellipse cx="0" cy="0" rx="14" ry="18" fill="#F29FA8" stroke="${INK}" stroke-width="1.4"/>
+              <ellipse cx="-4" cy="-6" rx="3" ry="5" fill="rgba(255,255,255,0.45)"/>
             </g></g>
             <g transform="translate(274,194)"><g class="bob-delay">
               <line x1="0" y1="16" x2="-12" y2="60" stroke="${INK}" stroke-width="0.9"/>
               <ellipse cx="0" cy="0" rx="14" ry="18" fill="#FBD687" stroke="${INK}" stroke-width="1.4"/>
+              <ellipse cx="-4" cy="-6" rx="3" ry="5" fill="rgba(255,255,255,0.45)"/>
             </g></g>
             <rect x="142" y="150" width="106" height="28" rx="14" fill="#FFFBF5" stroke="${INK}" stroke-width="1.4"/>
             <text x="195" y="168" font-size="12" font-weight="800" fill="#CE862C" text-anchor="middle">⭐ 50 Stars</text>
-            <rect x="242" y="300" width="38" height="21" rx="5" fill="#FDE9D9" stroke="${INK}" stroke-width="1.45"/>
-            <path d="M242,306 Q252,312 261,306 Q270,312 280,306 L280,300 L242,300 Z" fill="#EE98A5"/>
-            <text x="261" y="294" font-size="12.5" font-weight="800" fill="#D2616D" text-anchor="middle">18</text>
-            <circle cx="261" cy="279" r="3.6" fill="#FFD166" class="blink-light"/>
+            <!-- Detailed frosted cake -->
+            <ellipse cx="261" cy="321" rx="22" ry="4" fill="#FFF7EE" stroke="${INK}" stroke-width="1"/>
+            <rect x="242" y="299" width="38" height="21" rx="5" fill="#FDE9D9" stroke="${INK}" stroke-width="1.45"/>
+            <path d="M242,306 Q252,312 261,306 Q270,312 280,306 L280,299 L242,299 Z" fill="#EE98A5"/>
+            <circle cx="250" cy="303" r="1.4" fill="#FFF"/><circle cx="261" cy="303" r="1.4" fill="#FFE182"/><circle cx="272" cy="303" r="1.4" fill="#FFF"/>
+            <text x="261" y="293" font-size="12.5" font-weight="800" fill="#D2616D" text-anchor="middle">18</text>
+            <circle cx="261" cy="278" r="7" fill="rgba(255,209,102,0.38)"/><circle cx="261" cy="278" r="3.4" fill="#FFD166" class="blink-light"/>
           </g>
           ${ruslanSVG({ x: rX, y: rY, scale: 0.72, longHair: true, armR: gift ? 'wave' : 'reach', eyes: gift ? 'happy' : 'normal', mouth: gift ? 'grin' : 'smile', blush: 0.52 })}
           ${ksyushaSVG({ x: kX, y: kY, scale: 0.70, armL: gift ? 'wave' : 'reach', eyes: gift ? 'happy' : 'normal', mouth: gift ? 'grin' : 'smile', top: '#F6E4D9', bottom: '#586E82' })}
@@ -1629,28 +1946,50 @@
       render: (s) => {
         const isGroup = s === 0, isMac = s === 1, isUmb = s >= 2, warm = s === 3;
         return `<svg class="stage-svg" viewBox="0 0 390 470" preserveAspectRatio="xMidYMax meet">
-          ${coupleHalo(195, 290, warm ? 155 : 92, warm ? 0.34 : 0.16)}
-          <rect x="64" y="182" width="5.5" height="258" fill="#464E5C"/>
-          <path d="M52,184 L84,184 L76,164 L60,164 Z" fill="#FBE09F" stroke="${INK}" stroke-width="1.4"/>
-          <g transform="translate(68,194)"><circle class="halo-pulse" cx="0" cy="0" r="42" fill="rgba(255,230,165,0.30)"/></g>
-          <path d="M-220,432 Q195,418 610,432 L610,640 L-220,640 Z" fill="#52606C"/>
-          <!-- Animated rain puddle ripples -->
-          <ellipse cx="195" cy="448" rx="118" ry="12" fill="rgba(245,214,165,0.24)"/>
-          <g transform="translate(116,448)"><ellipse class="ripple" cx="0" cy="0" rx="18" ry="4" fill="none" stroke="rgba(255,248,238,0.45)" stroke-width="1.2"/></g>
-          <g transform="translate(278,446)"><ellipse class="ripple-2" cx="0" cy="0" rx="18" ry="4" fill="none" stroke="rgba(255,248,238,0.45)" stroke-width="1.2"/></g>
+          <!-- Distant rainy city skyline -->
+          <g opacity="0.34" fill="#324656">
+            <rect x="-10" y="312" width="54" height="122"/><rect x="46" y="276" width="44" height="158"/>
+            <rect x="92" y="328" width="58" height="106"/><rect x="242" y="292" width="52" height="142"/>
+            <rect x="296" y="320" width="46" height="114"/><rect x="344" y="286" width="60" height="148"/>
+          </g>
+          <g fill="#FCE6B4" opacity="0.45">
+            <rect x="56" y="294" width="6" height="8"/><rect x="72" y="316" width="6" height="8"/>
+            <rect x="256" y="312" width="6" height="8"/><rect x="274" y="336" width="6" height="8"/>
+            <rect x="360" y="308" width="6" height="8" class="blink-light"/>
+          </g>
+          ${coupleHalo(195, 290, warm ? 160 : 96, warm ? 0.34 : 0.16)}
+          <!-- Left & right streetlamps with warm wet reflections -->
+          <rect x="58" y="182" width="5.5" height="252" fill="#414A58"/>
+          <path d="M46,184 L78,184 L70,164 L54,164 Z" fill="#FBE09F" stroke="${INK}" stroke-width="1.4"/>
+          <g transform="translate(62,194)"><circle class="halo-pulse" cx="0" cy="0" r="46" fill="rgba(255,230,165,0.28)"/></g>
+          <rect x="328" y="206" width="4.5" height="228" fill="#414A58" opacity="0.72"/>
+          <path d="M318,208 L342,208 L336,192 L324,192 Z" fill="#FBE09F" opacity="0.82"/>
+          <!-- Sidewalk & wet asphalt -->
+          <path d="M-220,428 Q195,416 610,428 L610,640 L-220,640 Z" fill="#63727E"/>
+          <path d="M-220,436 Q195,424 610,436 L610,640 L-220,640 Z" fill="#4B5864"/>
+          <ellipse cx="62" cy="444" rx="22" ry="4" fill="rgba(255,230,165,0.22)"/>
+          <ellipse cx="330" cy="444" rx="18" ry="3.5" fill="rgba(255,230,165,0.18)"/>
+          <ellipse cx="195" cy="448" rx="122" ry="12" fill="rgba(245,214,165,0.24)"/>
+          <g transform="translate(116,448)"><ellipse class="ripple" cx="0" cy="0" rx="18" ry="4" fill="none" stroke="rgba(255,248,238,0.48)" stroke-width="1.2"/></g>
+          <g transform="translate(278,446)"><ellipse class="ripple-2" cx="0" cy="0" rx="18" ry="4" fill="none" stroke="rgba(255,248,238,0.48)" stroke-width="1.2"/></g>
           ${isGroup ? `
-            <g opacity="0.46">
+            <rect x="86" y="294" width="218" height="10" rx="3" fill="rgba(160,185,204,0.42)" stroke="rgba(255,250,245,0.34)"/>
+            <rect x="92" y="304" width="5" height="130" fill="rgba(70,84,98,0.58)"/>
+            <rect x="293" y="304" width="5" height="130" fill="rgba(70,84,98,0.58)"/>
+            <g opacity="0.48">
               <circle cx="66" cy="322" r="14" fill="#4A5264"/><path d="M44,435 L48,348 Q66,340 84,348 L88,435 Z" fill="#4A5264"/>
               <circle cx="300" cy="326" r="13" fill="#6F5E6D"/><path d="M280,435 L284,352 Q300,344 316,352 L320,435 Z" fill="#6F5E6D"/>
               <circle cx="342" cy="332" r="12.5" fill="#7D6B74"/><path d="M324,435 L327,356 Q342,349 357,356 L360,435 Z" fill="#7D6B74"/>
             </g>
-            <rect x="132" y="200" width="126" height="27" rx="13.5" fill="rgba(255,250,245,0.90)" stroke="${INK}" stroke-width="1.2"/>
+            <rect x="132" y="200" width="126" height="27" rx="13.5" fill="rgba(255,250,245,0.92)" stroke="${INK}" stroke-width="1.2"/>
             <text x="195" y="217" font-size="11" font-weight="700" fill="${INK}" text-anchor="middle">04.04 · Впятером</text>
           ` : ''}
           ${isMac ? `
-            <rect x="115" y="258" width="160" height="170" rx="14" fill="#EFE0D4" stroke="${INK}" stroke-width="1.5"/>
-            <rect x="128" y="306" width="134" height="90" rx="8" fill="#FCEAC2" opacity="0.90"/>
-            <text x="195" y="292" font-size="24" font-weight="900" fill="#E39D28" stroke="${INK}" stroke-width="1.1" text-anchor="middle">M</text>
+            <rect x="108" y="254" width="174" height="174" rx="14" fill="#EFE0D4" stroke="${INK}" stroke-width="1.5"/>
+            <path d="M104,264 L286,264 L276,246 L114,246 Z" fill="#C94E4F" stroke="${INK}" stroke-width="1.3"/>
+            <rect x="122" y="308" width="146" height="88" rx="8" fill="#FCEAC2" opacity="0.92"/>
+            <line x1="195" y1="308" x2="195" y2="396" stroke="#DFC0A8" stroke-width="2"/>
+            <text x="195" y="294" font-size="25" font-weight="900" fill="#E39D28" stroke="${INK}" stroke-width="1.1" text-anchor="middle">M</text>
             <g transform="translate(292,394)">
               <path d="M2,12 L5,32 L23,32 L26,12 Z" fill="#D95354" stroke="${INK}" stroke-width="1.3"/>
               <rect x="7" y="1" width="3" height="12" rx="1" fill="#F7C95C"/><rect x="12" y="-2" width="3" height="15" rx="1" fill="#F7C95C"/><rect x="17" y="2" width="3" height="11" rx="1" fill="#F7C95C"/>
@@ -1663,10 +2002,11 @@
           ${isUmb ? `
             <g transform="translate(195,332)"><g class="sway-slow">
               <line x1="0" y1="0" x2="0" y2="-114" stroke="#533F3A" stroke-width="3.2" stroke-linecap="round"/>
-              <path d="M-81,-66 C-75,-128 75,-128 81,-66 Q61,-76 41,-66 Q21,-76 0,-66 Q-20,-76 -40,-66 Q-60,-76 -81,-66 Z" fill="${warm ? '#F4B6AC' : '#E3B0AC'}" stroke="${INK}" stroke-width="1.8" opacity="0.95"/>
+              <path d="M-81,-66 C-75,-128 75,-128 81,-66 Q61,-76 41,-66 Q21,-76 0,-66 Q-20,-76 -40,-66 Q-60,-76 -81,-66 Z" fill="${warm ? '#F4B6AC' : '#E3B0AC'}" stroke="${INK}" stroke-width="1.8" opacity="0.96"/>
               <path d="M0,-116 C-23,-104 -37,-86 -40,-67 M0,-116 C23,-104 37,-86 41,-67" fill="none" stroke="rgba(255,250,244,0.48)" stroke-width="1.5"/>
+              <path d="M-46,-112 Q-49,-118 -44,-121 M36,-114 Q39,-120 44,-122" fill="none" stroke="rgba(235,244,255,0.65)" stroke-width="1.3" stroke-linecap="round"/>
             </g></g>
-            ${warm ? `<g>${svgHeart(195, 190, 1.15, '#EC8995')}</g>` : ''}
+            ${warm ? `<g>${svgHeart(195, 190, 1.18, '#EC8995')}</g>` : ''}
           ` : ''}
           ${ruslanSVG({ x: isUmb ? 173 : 148, y: 440, scale: 0.96, longHair: true, armR: isUmb ? 'hug' : isMac ? 'reach' : 'down', eyes: warm ? 'happy' : 'normal', mouth: isMac ? 'shy' : 'smile', blush: isUmb ? 0.68 : 0.56, cls: isMac ? 'tremble' : 'breathe' })}
           ${ksyushaSVG({ x: isUmb ? 217 : 244, y: 440, scale: 0.94, armL: isUmb ? 'hug' : 'reach', eyes: warm ? 'happy' : 'normal', mouth: warm ? 'grin' : 'smile', blush: isUmb ? 0.68 : 0.54, top: '#E9D1B9', bottom: '#4B5B6E' })}
@@ -1694,12 +2034,24 @@
         return `<svg class="stage-svg" viewBox="0 0 390 470" preserveAspectRatio="xMidYMax meet">
           <g transform="translate(88,162)"><circle class="halo-pulse" cx="0" cy="0" r="52" fill="rgba(255,228,176,0.18)"/></g>
           <path d="M82,132 A28,28 0 1,0 110,170 A22,22 0 1,1 82,132 Z" fill="#FFF0C4"/>
-          <path d="M40,440 L40,250 C40,155 350,155 350,250 L350,440 Z" fill="rgba(255,212,188,0.10)" stroke="rgba(255,232,206,0.24)" stroke-width="1.6"/>
+          <path d="M40,440 L40,250 C40,155 350,155 350,250 L350,440 Z" fill="rgba(255,212,188,0.10)" stroke="rgba(255,232,206,0.28)" stroke-width="1.8"/>
+          <!-- Fairy lights draped across the May garden arch -->
+          <path d="M52,228 Q195,148 338,228" fill="none" stroke="rgba(84,58,72,0.55)" stroke-width="1.5"/>
+          <circle cx="98" cy="202" r="3.4" fill="#FFE6A8" class="blink-light"/>
+          <circle cx="146" cy="182" r="3.4" fill="#FFD196" class="blink-light-2"/>
+          <circle cx="195" cy="175" r="3.8" fill="#FFE9B5" class="blink-light-3"/>
+          <circle cx="244" cy="182" r="3.4" fill="#FFD196" class="blink-light"/>
+          <circle cx="292" cy="202" r="3.4" fill="#FFE6A8" class="blink-light-2"/>
           <g transform="translate(-10,210)"><g class="sway-slow">
             <path d="M0,0 Q75,-25 130,10" fill="none" stroke="#4D3640" stroke-width="3.6" stroke-linecap="round"/>
             <circle cx="62" cy="-15" r="8" fill="#F8B9C8"/><circle cx="90" cy="-11" r="9" fill="#FAD0DA"/><circle cx="116" cy="3" r="7" fill="#F5A6B8"/>
           </g></g>
+          <g transform="translate(400,224) scale(-1,1)"><g class="sway-slow">
+            <path d="M0,0 Q70,-22 118,12" fill="none" stroke="#4D3640" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="52" cy="-12" r="8" fill="#F8B9C8"/><circle cx="80" cy="-8" r="9" fill="#FAD0DA"/><circle cx="106" cy="6" r="7" fill="#F5A6B8"/>
+          </g></g>
           <path d="M-220,434 Q195,420 610,434 L610,640 L-220,640 Z" fill="#352645"/>
+          <ellipse cx="195" cy="442" rx="46" ry="7" fill="rgba(255,224,198,0.16)"/>
           <g class="fade-el" style="opacity:${kiss ? 1 : 0};transform:scale(${kiss ? 1 : 0.4});transform-origin:195px 285px">
             ${coupleHalo(195, 300, 82, 0.24)}
             ${svgHeart(195, 252, 1.35, '#F28B9A')}
@@ -1742,7 +2094,17 @@
           ${coupleHalo(195, 240, 114, 0.30)}
           ${softClouds('rgba(255,252,246,0.74)', 46)}
           <path d="M-220,422 Q120,382 245,418 Q340,390 610,418 L610,640 L-220,640 Z" fill="#95BF9F"/>
+          <!-- Distant wooden park fence & wildflowers -->
+          <g stroke="rgba(255,250,242,0.55)" stroke-width="3">
+            <line x1="20" y1="396" x2="20" y2="412"/><line x1="42" y1="394" x2="42" y2="410"/>
+            <line x1="64" y1="392" x2="64" y2="408"/><line x1="316" y1="394" x2="316" y2="410"/>
+            <line x1="338" y1="392" x2="338" y2="408"/><line x1="360" y1="395" x2="360" y2="411"/>
+            <line x1="12" y1="402" x2="72" y2="400"/><line x1="308" y1="401" x2="368" y2="401"/>
+          </g>
           <path d="M-220,438 Q195,418 610,438 L610,640 L-220,640 Z" fill="#7AAE8E"/>
+          <!-- Tiny wildflowers -->
+          <circle cx="88" cy="434" r="3" fill="#FFF7D6"/><circle cx="104" cy="438" r="2.6" fill="#F9BAC5"/>
+          <circle cx="292" cy="434" r="3" fill="#FFF7D6"/><circle cx="308" cy="439" r="2.6" fill="#F9BAC5"/>
           <rect x="96" y="388" width="198" height="10" rx="3" fill="#B68562" stroke="${INK}" stroke-width="1.4"/>
           <rect x="114" y="398" width="8" height="34" fill="#8C6247"/><rect x="268" y="398" width="8" height="34" fill="#8C6247"/>
           <g transform="translate(46,396)"><g class="bob">
@@ -1789,6 +2151,17 @@
         const notes = ['16 мая — поездка в «Мегу»', '29 мая — ночь поцелуев', '14 июня — мы вместе!'];
         return `<svg class="stage-svg" viewBox="0 0 390 470" preserveAspectRatio="xMidYMax meet">
           <g transform="translate(316,162)"><circle class="halo-pulse" cx="0" cy="0" r="66" fill="rgba(255,230,168,0.28)"/><circle cx="0" cy="0" r="42" fill="#FFE6A8"/></g>
+          <!-- Warm summer skyline behind bus avenue -->
+          <g opacity="0.28" fill="#466882">
+            <rect x="0" y="348" width="46" height="74"/><rect x="50" y="326" width="42" height="96"/>
+            <rect x="276" y="342" width="52" height="80"/><rect x="332" y="318" width="60" height="104"/>
+          </g>
+          <!-- Bus stop sign -->
+          <g transform="translate(28,324)">
+            <rect x="10" y="18" width="4" height="88" fill="#5D5964"/>
+            <rect x="0" y="0" width="24" height="22" rx="4" fill="#FFFBF5" stroke="${INK}" stroke-width="1.3"/>
+            <text x="12" y="15" font-size="9" font-weight="800" fill="#B84B47" text-anchor="middle">A</text>
+          </g>
           <path d="M-220,422 Q195,408 610,422 L610,640 L-220,640 Z" fill="#E3C4A4"/>
           <rect x="-220" y="428" width="830" height="212" fill="#7D7B82"/>
           <path d="M-100,458 L520,458" stroke="#F8EED8" stroke-width="3.6" stroke-dasharray="30 24" opacity="0.62"/>
@@ -1836,33 +2209,123 @@
         const evening = s >= 2;
         return `<svg class="stage-svg" viewBox="0 0 390 470" preserveAspectRatio="xMidYMax meet">
           ${evening ? `
-            <rect x="-40" y="332" width="94" height="106" fill="#3B2E52"/>
-            <rect x="48" y="296" width="60" height="142" fill="#46365E"/>
-            <rect x="104" y="346" width="50" height="92" fill="#342849"/>
-            <rect x="242" y="308" width="66" height="130" fill="#46365E"/>
-            <rect x="304" y="338" width="140" height="100" fill="#3B2E52"/>
-            <rect x="64" y="314" width="6" height="8" fill="#FDE29B" class="blink-light"/>
-            <rect x="82" y="336" width="6" height="8" fill="#FDE29B" class="blink-light-2"/>
-            <rect x="262" y="328" width="6" height="8" fill="#FDE29B" class="blink-light-3"/>
-            <rect x="282" y="354" width="6" height="8" fill="#FDE29B" class="blink-light"/>
+            <!-- Rich August evening sunset skyline (15.08) -->
+            <g transform="translate(195,212)"><circle class="halo-pulse" cx="0" cy="0" r="78" fill="rgba(255,196,158,0.22)"/></g>
+            <rect x="-40" y="330" width="88" height="108" fill="#36284B"/>
+            <rect x="44" y="290" width="58" height="148" fill="#46365E"/>
+            <rect x="98" y="338" width="54" height="100" fill="#302344"/>
+            <rect x="236" y="302" width="66" height="136" fill="#46365E"/>
+            <rect x="298" y="332" width="128" height="106" fill="#36284B"/>
+            <g fill="#FDE29B">
+              <rect x="56" y="306" width="6" height="8" class="blink-light"/><rect x="72" y="306" width="6" height="8" opacity="0.5"/>
+              <rect x="56" y="328" width="6" height="8" opacity="0.6"/><rect x="82" y="330" width="6" height="8" class="blink-light-2"/>
+              <rect x="112" y="354" width="6" height="8" opacity="0.72"/><rect x="252" y="318" width="6" height="8" class="blink-light-3"/>
+              <rect x="274" y="318" width="6" height="8" opacity="0.6"/><rect x="252" y="340" width="6" height="8" opacity="0.75"/>
+              <rect x="282" y="348" width="6" height="8" class="blink-light"/><rect x="322" y="348" width="6" height="8" opacity="0.68"/>
+            </g>
+            <rect x="34" y="348" width="4" height="86" fill="#2A1F3A"/>
+            <circle cx="36" cy="346" r="16" fill="rgba(255,218,142,0.28)"/><circle cx="36" cy="346" r="4.5" fill="#FFE8A8"/>
+            <rect x="348" y="348" width="4" height="86" fill="#2A1F3A"/>
+            <circle cx="350" cy="346" r="16" fill="rgba(255,218,142,0.28)"/><circle cx="350" cy="346" r="4.5" fill="#FFE8A8"/>
+            <path d="M-220,434 Q195,420 610,434 L610,640 L-220,640 Z" fill="#2C203D"/>
+            ${svgHeart(195, 266, 1.35, '#EC8995')}
+            ${svgHeart(168, 250, 0.65, '#FBD898', 'none')}
+            ${svgHeart(222, 252, 0.68, '#F8B2C0', 'none')}
           ` : `
-            <rect x="115" y="186" width="160" height="146" rx="14" fill="rgba(255,248,236,0.20)" stroke="rgba(255,244,230,0.44)" stroke-width="1.8"/>
-            <line x1="195" y1="186" x2="195" y2="332" stroke="rgba(255,244,230,0.32)" stroke-width="1.8"/>
-            <line x1="115" y1="259" x2="275" y2="259" stroke="rgba(255,244,230,0.32)" stroke-width="1.8"/>
-            <path d="M115,186 Q138,256 118,332 L106,332 L106,186 Z" fill="rgba(252,232,222,0.46)"/>
-            <path d="M275,186 Q252,256 272,332 L284,332 L284,186 Z" fill="rgba(252,232,222,0.46)"/>
-          `}
-          <path d="M-220,434 Q195,420 610,434 L610,640 L-220,640 Z" fill="#322645"/>
-          ${!evening ? `
-            <g class="move-group" transform="translate(${s >= 1 ? 186 : 152}, 372)">
+            <!-- DETAILED COZY HOSPITAL WARD (10.08) -->
+            <!-- Clean hospital wall + wainscoting + subtle tile floor -->
+            <rect x="-20" y="160" width="430" height="278" fill="#E6EFED" opacity="0.94"/>
+            <rect x="-20" y="336" width="430" height="102" fill="#C9DDDA" opacity="0.92"/>
+            <line x1="-20" y1="336" x2="410" y2="336" stroke="#9EB9B5" stroke-width="2.5"/>
+            <path d="M-20,432 L410,432 L410,640 L-20,640 Z" fill="#B6C9C7"/>
+            <g stroke="rgba(255,255,255,0.34)" stroke-width="1">
+              <line x1="65" y1="432" x2="10" y2="480"/><line x1="145" y1="432" x2="120" y2="480"/>
+              <line x1="235" y1="432" x2="265" y2="480"/><line x1="315" y1="432" x2="365" y2="480"/>
+            </g>
+            <!-- Tall sunlit ward window with sheer curtains & light beam -->
+            <rect x="20" y="182" width="114" height="132" rx="10" fill="#BBDFF0" stroke="#89A6A4" stroke-width="2.5"/>
+            <circle cx="52" cy="212" r="22" fill="#FFF3C8" opacity="0.88"/>
+            <path d="M22,292 Q56,272 86,294 Q112,276 132,292 L132,312 L22,312 Z" fill="#8FB5A2" opacity="0.72"/>
+            <line x1="77" y1="182" x2="77" y2="314" stroke="#89A6A4" stroke-width="2.2"/>
+            <line x1="20" y1="248" x2="134" y2="248" stroke="#89A6A4" stroke-width="2.2"/>
+            <polygon points="24,186 130,186 245,432 82,432" fill="rgba(255,248,214,0.16)"/>
+            <path d="M18,182 Q38,248 22,316 L10,316 L10,182 Z" fill="rgba(255,252,248,0.78)"/>
+            <path d="M136,182 Q116,248 132,316 L144,316 L144,182 Z" fill="rgba(255,252,248,0.78)"/>
+            <!-- Medical cross plaque & wall clock -->
+            <g transform="translate(174,186)">
+              <rect x="0" y="0" width="84" height="30" rx="8" fill="#FFFFFF" stroke="#8BA8A5" stroke-width="1.5"/>
+              <rect x="11" y="7" width="6" height="16" rx="1.5" fill="#E36E78"/>
+              <rect x="6" y="12" width="16" height="6" rx="1.5" fill="#E36E78"/>
+              <text x="52" y="19" font-size="9.2" font-weight="800" fill="#46605E" text-anchor="middle">ПАЛАТА</text>
+            </g>
+            <g transform="translate(318,200)">
+              <circle cx="0" cy="0" r="19" fill="#FFFFFF" stroke="#8BA8A5" stroke-width="2"/>
+              <line x1="0" y1="0" x2="0" y2="-10" stroke="#46605E" stroke-width="1.8" stroke-linecap="round"/>
+              <line x1="0" y1="0" x2="7" y2="3" stroke="#E36E78" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="0" cy="0" r="2" fill="#46605E"/>
+            </g>
+            <!-- Hospital bed (behind Ksyusha) -->
+            <g transform="translate(202,334)">
+              <rect x="118" y="-12" width="10" height="106" rx="4" fill="#9FB6B8" stroke="#53686B" stroke-width="1.4"/>
+              <rect x="-2" y="26" width="10" height="68" rx="4" fill="#9FB6B8" stroke="#53686B" stroke-width="1.4"/>
+              <rect x="2" y="54" width="122" height="14" rx="4" fill="#D4DFE2" stroke="#53686B" stroke-width="1.3"/>
+              <!-- Mattress & pillow -->
+              <rect x="6" y="34" width="114" height="22" rx="6" fill="#FFFFFF" stroke="#7E979A" stroke-width="1.3"/>
+              <rect x="86" y="20" width="32" height="17" rx="7" fill="#FFFFFF" stroke="#89A4A8" stroke-width="1.3"/>
+              <!-- Soft sky-blue blanket -->
+              <path d="M6,38 Q48,26 88,36 L88,58 L6,58 Z" fill="#9EC7DE" stroke="#5D879E" stroke-width="1.3"/>
+              <line x1="76" y1="34" x2="76" y2="58" stroke="#E9F5FC" stroke-width="3"/>
+              <!-- Wheels -->
+              <circle cx="8" cy="96" r="5" fill="#4A565A"/><circle cx="118" cy="96" r="5" fill="#4A565A"/>
+            </g>
+            <!-- Bedside ECG Vital Signs Monitor -->
+            <g transform="translate(324,256)">
+              <rect x="18" y="38" width="4" height="118" fill="#7D9699"/>
+              <rect x="4" y="154" width="32" height="5" rx="2" fill="#5D7477"/>
+              <rect x="-12" y="0" width="60" height="44" rx="6" fill="#2A3A40" stroke="#556B70" stroke-width="1.8"/>
+              <rect x="-7" y="5" width="50" height="28" rx="3" fill="#0F2022"/>
+              <path d="M-5,21 L6,21 L10,12 L15,28 L20,9 L25,21 L41,21" fill="none" stroke="#62F29D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ecg-line"/>
+              <circle cx="37" cy="38" r="2.2" fill="#E36E78" class="blink-light"/>
+              <text x="-4" y="40" font-size="6.4" font-weight="700" fill="#8FD6B2">♥ 78</text>
+            </g>
+            <!-- IV Drip Stand (КАПЕЛЬНИЦА) with falling drip drop & tube -->
+            <g transform="translate(188,224)">
+              <rect x="0" y="0" width="4" height="206" rx="2" fill="#8AA2A6"/>
+              <path d="M-14,206 L18,206 M-8,206 L2,196 L12,206" stroke="#62787B" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M-8,8 Q2,0 14,8" fill="none" stroke="#62787B" stroke-width="2" stroke-linecap="round"/>
+              <!-- Translucent saline bag -->
+              <rect x="-10" y="12" width="22" height="34" rx="6" fill="rgba(255,255,255,0.86)" stroke="#70949E" stroke-width="1.4"/>
+              <rect x="-8" y="26" width="18" height="18" rx="4" fill="#9BD7EC" opacity="0.82"/>
+              <line x1="-5" y1="20" x2="5" y2="20" stroke="#70949E" stroke-width="1"/>
+              <!-- Drip chamber & animated falling drop -->
+              <rect x="-2" y="48" width="6" height="22" rx="3" fill="rgba(255,255,255,0.82)" stroke="#70949E" stroke-width="1.2"/>
+              <circle cx="1" cy="52" r="2" fill="#77C8E6" class="drip-drop"/>
+              <!-- Looping IV tube to bedside -->
+              <path d="M1,70 Q-2,126 32,146 T68,142" fill="none" stroke="rgba(160,214,232,0.85)" stroke-width="2.1" stroke-linecap="round"/>
+            </g>
+            <!-- Bedside nightstand with warm mug & flower vase -->
+            <g transform="translate(152,374)">
+              <rect x="0" y="0" width="38" height="54" rx="5" fill="#F2ECE4" stroke="#899C9A" stroke-width="1.5"/>
+              <line x1="4" y1="24" x2="34" y2="24" stroke="#BACAC7" stroke-width="1.3"/>
+              <circle cx="19" cy="14" r="2" fill="#899C9A"/><circle cx="19" cy="36" r="2" fill="#899C9A"/>
+              <!-- Vase (flowers appear at s >= 1) -->
+              <path d="M6,0 L8,-14 L18,-14 L20,0 Z" fill="#BCE0E8" stroke="#648690" stroke-width="1.2"/>
+              ${s >= 1 ? `<circle cx="9" cy="-18" r="4.5" fill="#F596A6"/><circle cx="16" cy="-21" r="4.5" fill="#FDE08D"/><circle cx="13" cy="-15" r="3.6" fill="#FFFFFF"/>` : ''}
+              <!-- Tea mug -->
+              <rect x="24" y="-10" width="11" height="10" rx="2" fill="#FFF7EE" stroke="${INK}" stroke-width="1.1"/>
+              <path class="steam" d="M29,-12 Q26,-19 30,-25" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.4" stroke-linecap="round"/>
+            </g>
+            <!-- Care bag sliding closer at s >= 1 -->
+            <g class="move-group" transform="translate(${s >= 1 ? 156 : 124}, 396)">
               <rect x="0" y="0" width="28" height="32" rx="4" fill="#D5A679" stroke="${INK}" stroke-width="1.4"/>
               <path d="M8,0 C8,-9 20,-9 20,0" fill="none" stroke="${INK}" stroke-width="1.4"/>
               ${svgHeart(14, 18, 0.55, '#EC8995', 'none')}
-              ${s >= 1 ? `<circle cx="9" cy="-4" r="5" fill="#F9B8C2"/><circle cx="19" cy="-5" r="5" fill="#FDE092"/>` : ''}
+              ${s >= 1 ? `<circle cx="8" cy="-4" r="5" fill="#F9B8C2"/><circle cx="20" cy="-5" r="5" fill="#FDE092"/>` : ''}
             </g>
-          ` : svgHeart(195, 266, 1.32, '#EC8995')}
-          ${ruslanSVG({ x: evening ? 168 : 138, y: 440, scale: 0.96, longHair: true, armR: evening ? 'hug' : 'bag', eyes: s >= 3 ? 'kiss' : 'normal', mouth: s >= 3 ? 'kiss' : 'smile', headTilt: s >= 3 ? 9 : 0, blush: 0.6 })}
-          ${ksyushaSVG({ x: evening ? 222 : 254, y: 440, scale: 0.94, armL: evening ? 'hug' : 'reach', eyes: s >= 3 ? 'kiss' : 'happy', mouth: s >= 3 ? 'kiss' : 'smile', headTilt: s >= 3 ? -9 : 0, blush: 0.64, top: '#F5DFDF', bottom: '#58627A' })}
+            <rect x="132" y="160" width="0" height="0"/>
+          `}
+          ${ruslanSVG({ x: evening ? 168 : 112, y: 440, scale: 0.96, longHair: true, armR: evening ? 'hug' : 'bag', eyes: s >= 3 ? 'kiss' : 'normal', mouth: s >= 3 ? 'kiss' : 'smile', headTilt: s >= 3 ? 9 : 0, blush: 0.6 })}
+          ${ksyushaSVG({ x: evening ? 222 : 262, y: 440, scale: 0.94, armL: evening ? 'hug' : 'reach', eyes: s >= 3 ? 'kiss' : 'happy', mouth: s >= 3 ? 'kiss' : 'smile', headTilt: s >= 3 ? -9 : 0, blush: 0.64, top: evening ? '#F5DFDF' : '#EAF4FA', bottom: '#58627A' })}
         </svg>`;
       }
     },
@@ -1913,6 +2376,14 @@
           }).join('')}
           <path d="M-220,432 Q195,420 610,432 L610,640 L-220,640 Z" fill="#7B5649"/>
           <rect x="88" y="368" width="214" height="66" rx="18" fill="#B57B65" stroke="${INK}" stroke-width="1.6"/>
+          <!-- Decorative cushions & cozy lamp -->
+          <rect x="96" y="352" width="28" height="24" rx="8" fill="#E3B3A4" stroke="${INK}" stroke-width="1.2" transform="rotate(-8,110,364)"/>
+          <rect x="268" y="352" width="28" height="24" rx="8" fill="#D5C0A2" stroke="${INK}" stroke-width="1.2" transform="rotate(8,282,364)"/>
+          <!-- Monstera houseplant -->
+          <g transform="translate(26,386)">
+            <rect x="4" y="20" width="24" height="26" rx="4" fill="#C48567" stroke="${INK}" stroke-width="1.3"/>
+            <path d="M16,20 Q4,0 -4,6 Q6,14 16,20 Z M16,20 Q16,-8 22,-4 Q20,10 16,20 Z M16,20 Q30,2 34,12 Q24,18 16,20 Z" fill="#5D8C6A" stroke="${INK}" stroke-width="1.1"/>
+          </g>
           ${ruslanSVG({ x: 162, y: 440, scale: 0.94, longHair: true, armR: 'hug', eyes: 'happy', mouth: 'smile', blush: 0.54 })}
           ${ksyushaSVG({ x: 220, y: 440, scale: 0.92, armL: 'hug', eyes: 'happy', mouth: 'smile', blush: 0.6, top: '#E5BF98', bottom: '#584B52' })}
           <path d="M126,398 Q192,388 258,398 L266,444 Q192,452 118,444 Z" fill="#E8D2BD" stroke="${INK}" stroke-width="1.4" opacity="0.96"/>
@@ -1941,8 +2412,15 @@
         const blown = s >= 1, plane = s >= 2;
         return `<svg class="stage-svg" viewBox="0 0 390 470" preserveAspectRatio="xMidYMax meet">
           <polygon points="195,-10 112,290 278,290" fill="rgba(255,232,196,0.11)"/>
+          <!-- Snow-dusted October trees & vintage lamp cone -->
+          ${svgTreePine(36, 428, 0.72, '#343D58')}
+          ${svgTreePine(356, 430, 0.78, '#343D58')}
+          <rect x="314" y="254" width="4" height="176" fill="#2A3046"/>
+          <circle cx="316" cy="252" r="24" fill="rgba(255,222,158,0.22)"/>
+          <circle cx="316" cy="252" r="6" fill="#FFE8A8"/>
           <path d="M-220,430 Q195,408 610,430 L610,640 L-220,640 Z" fill="#47506F"/>
-          <path d="M-220,440 Q195,422 610,440 L610,640 L-220,640 Z" fill="#E6EBF5" opacity="0.24"/>
+          <path d="M-220,440 Q195,422 610,440 L610,640 L-220,640 Z" fill="#E6EBF5" opacity="0.28"/>
+          ${plane ? `<path d="M126,244 Q202,216 280,212" fill="none" stroke="rgba(255,238,200,0.45)" stroke-width="1.6" stroke-dasharray="4 5"/>` : ''}
           <g class="move-group" transform="translate(${plane ? 284 : 112},${plane ? 210 : 244}) rotate(${plane ? -14 : 6})">
             <polygon points="0,0 44,-14 16,14" fill="#FFFBF5" stroke="${INK}" stroke-width="1.3"/>
             <polygon points="16,14 44,-14 18,4" fill="#E6D8C8"/>
@@ -1979,9 +2457,18 @@
         const frost = Math.max(0.08, 0.56 - s * 0.16), lights = s >= 2;
         return `<svg class="stage-svg" viewBox="0 0 390 470" preserveAspectRatio="xMidYMax meet">
           <rect x="66" y="192" width="258" height="172" rx="18" fill="rgba(255,224,186,0.13)" stroke="rgba(255,244,230,0.42)" stroke-width="2"/>
+          <!-- Snowy pine trees & moon visible outside frosted window -->
+          <path d="M112,358 L132,300 L152,358 Z M246,358 L266,294 L286,358 Z" fill="rgba(34,42,66,0.46)"/>
+          <path d="M110,228 A12,12 0 1,0 122,246 A9,9 0 1,1 110,228 Z" fill="rgba(255,244,208,0.68)"/>
           <rect x="68" y="194" width="254" height="168" rx="16" fill="rgba(235,242,255,${frost})" class="fade-el"/>
           <line x1="195" y1="192" x2="195" y2="364" stroke="rgba(255,244,230,0.30)" stroke-width="2"/>
           <line x1="66" y1="278" x2="324" y2="278" stroke="rgba(255,244,230,0.30)" stroke-width="2"/>
+          <!-- Deep wooden windowsill with small candle & plant -->
+          <rect x="54" y="362" width="282" height="8" rx="3" fill="#6E524E" stroke="${INK}" stroke-width="1.2"/>
+          <rect x="78" y="346" width="12" height="16" rx="2" fill="#FFF4E6"/>
+          <circle cx="84" cy="341" r="6" fill="rgba(255,209,102,0.42)"/><circle cx="84" cy="341" r="2.6" fill="#FFD166" class="blink-light"/>
+          <rect x="292" y="348" width="18" height="14" rx="3" fill="#B57B65"/>
+          <path d="M301,348 Q294,336 290,342 Q297,344 301,348 Q308,335 312,342 Q305,344 301,348 Z" fill="#6A9E76"/>
           <text x="195" y="236" font-size="12.5" font-weight="750" fill="#FFEBD0" text-anchor="middle" opacity="${s >= 1 ? 1 : 0.28}">«люблю — это точно»</text>
           ${lights ? `
             <path d="M56,198 Q195,224 334,198" fill="none" stroke="#4D3D40" stroke-width="1.5"/>
@@ -2026,6 +2513,16 @@
         const lit = s >= 1;
         return `<svg class="stage-svg" viewBox="0 0 390 470" preserveAspectRatio="xMidYMax meet">
           <path d="M-240,432 Q195,408 630,432 L630,720 L-240,720 Z" fill="#DDE6F3"/>
+          <!-- Distant cozy snowy cabins with warm lit windows -->
+          <g opacity="0.72">
+            <rect x="18" y="388" width="44" height="28" rx="2" fill="#2A2648"/>
+            <polygon points="12,390 40,368 68,390" fill="#EDF2F9"/>
+            <rect x="28" y="398" width="8" height="9" rx="1" fill="#FDE196" class="blink-light"/>
+            <rect x="44" y="398" width="8" height="9" rx="1" fill="#FDE196" opacity="0.75"/>
+            <rect x="330" y="392" width="42" height="26" rx="2" fill="#2A2648"/>
+            <polygon points="324,394 351,374 378,394" fill="#EDF2F9"/>
+            <rect x="342" y="400" width="8" height="9" rx="1" fill="#FDE196" class="blink-light-2"/>
+          </g>
           <path d="M-240,446 Q195,430 630,446 L630,720 L-240,720 Z" fill="#EDF2F9"/>
           ${svgTreePine(48, 434, 0.9, '#1F4147')}
           ${svgTreePine(346, 436, 0.95, '#1F4147')}
@@ -2142,7 +2639,7 @@
     sky.style.background = c.sky;
     hud.classList.toggle('light', !!c.lightHud);
     hudMonth.textContent = c.month;
-    hudDate.textContent = c.date;
+    hudDate.textContent = c.date.replace('.2026', '');
     metaL.textContent = c.meta;
     metaR.textContent = `${String(idx + 1).padStart(2, '0')} / ${CHAPTERS.length}`;
     storyText.textContent = c.text;
@@ -2193,7 +2690,7 @@
       step++;
       Sound.pop();
       FX.tapHearts(x, y, 7);
-      if (idx === 3 && step >= 4) { FX.butterflies(r.width / 2, r.height * 0.42, 10); Sound.sparkle(); }
+      if (idx === 3 && step >= 4) { FX.butterflies(r.width / 2, r.height * 0.42, 10); Sound.sparkle(); Sound.heartbeat(); }
       if (idx === 0 && step >= 3) Sound.sparkle();
       if (idx === 1 && step >= 4) Sound.sparkle();
       if (idx === 4 && step >= 4) Sound.sparkle();
@@ -2220,6 +2717,7 @@
     finale.classList.add('show');
     skyBar.classList.remove('show');
     launchFw(true);
+    Sound.heartbeat();
     setTimeout(() => launchFw(false), 380);
     clearInterval(fwTimer);
     fwTimer = setInterval(() => { if (finaleOpen) launchFw(false); }, 1900);
@@ -2319,7 +2817,7 @@
     pin += k; paintDots(); Sound.pop();
     if (pin.length === 4) {
       if (pin === PIN) {
-        unlocked = true; Sound.sparkle();
+        unlocked = true; Sound.sparkle(); Sound.heartbeat();
         const { W, H } = FX.dims(); FX.tapHearts(W / 2, H * 0.42, 24); launchFw(true);
         setTimeout(() => { $('v-lock').style.display = 'none'; $('v-open').classList.add('on'); renderVaultPage(0); }, 200);
       } else if (pin === '1402') {
@@ -2378,6 +2876,101 @@
       lbIdx = dx < 0 ? (lbIdx + 1) % lbList.length : (lbIdx - 1 + lbList.length) % lbList.length;
       paintLightbox(); Sound.pop();
     }
+  });
+
+  /* ===== Quotes & "Why I Love You" Switcher ===== */
+  const REASONS = [
+    'За то, что с тобой даже просто молчать спокойно и уютно.',
+    'За твой смех — он мгновенно чинит любой мой день.',
+    'За то, что выдержала всю мою неловкость 6 апреля.',
+    'За твои тёплые сообщения ровно в полночь на мой др.',
+    'За то, что даже обычная поездка на автобусе с тобой — кайф.',
+    'За то, как мило ты стесняешься и тут же шутишь.',
+    'За то, что ты реально мой человек.',
+    'За наш общий вкус в сериалах, мемах и играх.',
+    'За то, как мы можем проболтать до самого утра.',
+    'За твою поддержку, когда у меня что-то не клеится.',
+    'За то, что даже 48 часов подряд с тобой пролетают мало.',
+    'За твои глаза и то, как ты смотришь на меня.',
+    'За стикеры, которые мы кидаем друг другу вместо слов.',
+    'За то, что можно договариваться обо всём спокойно, без криков.',
+    'За твоё «у вас есть помидоры огурцы? свежие».',
+    'За первый снег 4 октября, который мы поймали вместе.',
+    'За то, что красивая даже когда просто сонная.',
+    'За объятия, из которых не хочется вылезать.',
+    'За наши смешные и искренние фотки на каждый месяц.',
+    'За то, что не боишься говорить честно о своих чувствах.',
+    'За твою заботу о мелочах — чай, одежда, «не мёрзни».',
+    'За вечерние разговоры о том, как будем жить вместе.',
+    'За то, что я до сих пор улыбаюсь, читая твои старые смс.',
+    'За то, что 14 февраля я не зря набрался смелости написать тебе.'
+  ];
+  let rIdx = 0;
+  try { rIdx = Number(localStorage.getItem('nash2026_ridx') || 0) % REASONS.length; } catch {}
+  function renderReason() {
+    $('reason-text').textContent = REASONS[rIdx];
+    $('reason-count').textContent = `${rIdx + 1} / ${REASONS.length}`;
+  }
+  $('st-quotes').addEventListener('click', () => {
+    $('st-quotes').classList.add('on'); $('st-reasons').classList.remove('on');
+    $('sub-quotes-wrap').style.display = 'flex'; $('sub-reasons-wrap').style.display = 'none';
+    Sound.pop();
+  });
+  $('st-reasons').addEventListener('click', () => {
+    $('st-reasons').classList.add('on'); $('st-quotes').classList.remove('on');
+    $('sub-reasons-wrap').style.display = 'flex'; $('sub-quotes-wrap').style.display = 'none';
+    renderReason(); Sound.pop();
+  });
+  $('reason-next').addEventListener('click', () => {
+    rIdx = (rIdx + 1) % REASONS.length;
+    try { localStorage.setItem('nash2026_ridx', String(rIdx)); } catch {}
+    renderReason();
+    const { W, H } = FX.dims(); FX.tapHearts(W / 2, H * 0.45, 9);
+    Sound.sparkle();
+  });
+
+  /* ===== Wish Sky Lanterns (persisted in localStorage) ===== */
+  function spawnLantern(text) {
+    const layer = $('lantern-layer');
+    const el = document.createElement('div');
+    el.className = 'sky-lantern';
+    const { W } = FX.dims();
+    el.style.left = `${22 + Math.random() * Math.max(40, W - 110)}px`;
+    el.style.setProperty('--lx', `${(Math.random() - 0.5) * 34}px`);
+    el.style.animationDuration = `${11 + Math.random() * 4}s`;
+    const body = document.createElement('div'); body.className = 'lantern-body';
+    const lbl = document.createElement('div'); lbl.className = 'lantern-lbl'; lbl.textContent = text;
+    el.appendChild(body); el.appendChild(lbl);
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 16000);
+  }
+  function launchWishLantern(raw) {
+    const t = (raw || '').trim();
+    if (!t) return;
+    spawnLantern(t);
+    try {
+      const list = JSON.parse(localStorage.getItem('nash2026_wishes') || '[]');
+      list.push(t);
+      localStorage.setItem('nash2026_wishes', JSON.stringify(list.slice(-8)));
+    } catch {}
+    Sound.sparkle();
+    showEgg('Фонарик запущен ✨ Пусть сбудется!');
+  }
+  $('bar-lantern').addEventListener('click', () => {
+    if (!finaleOpen) return;
+    $('ln-input').value = '';
+    $('lantern-modal').classList.add('show');
+    Sound.pop();
+  });
+  $('ln-close').addEventListener('click', () => $('lantern-modal').classList.remove('show'));
+  $('lantern-modal').addEventListener('click', (e) => { if (e.target.id === 'lantern-modal') $('lantern-modal').classList.remove('show'); });
+  document.querySelectorAll('.ln-chip').forEach((ch) => {
+    ch.addEventListener('click', () => { $('ln-input').value = ch.textContent; Sound.pop(); });
+  });
+  $('ln-send').addEventListener('click', () => {
+    const v = $('ln-input').value.trim() || 'быть всегда рядом';
+    $('lantern-modal').classList.remove('show');
+    launchWishLantern(v);
   });
 
   /* ===== Quotes & Monthly Chart ===== */
@@ -2481,11 +3074,232 @@
     lastSplashTap = now;
   });
 
+  /* ===== Polaroid Editor (Idea #4) ===== */
+  const PE_THEMES = {
+    cream: { bg: '#fcf7f0', ink: '#3a2a2f', sub: 'rgba(58,42,47,0.58)', tape: 'rgba(244,210,186,0.55)' },
+    rose:  { bg: '#f6dee2', ink: '#462630', sub: 'rgba(70,38,48,0.58)', tape: 'rgba(255,244,236,0.52)' },
+    gold:  { bg: '#f6e7ce', ink: '#3e2d20', sub: 'rgba(62,45,32,0.58)', tape: 'rgba(255,248,236,0.52)' },
+    night: { bg: '#1b1628', ink: '#faf2e8', sub: 'rgba(246,232,216,0.62)', tape: 'rgba(243,204,142,0.34)' }
+  };
+  const PE_STAMPS = [
+    { id: 'heart', label: '♥' },
+    { id: 'goat',  label: 'коза' },
+    { id: 'cat',   label: 'котик' },
+    { id: 'fox',   label: 'лис' },
+    { id: 'none',  label: 'нет' }
+  ];
+  let peTheme = 'cream', peShowDate = true, peShowTape = true, peStampIdx = 0;
+  let pePhotoImg = null, peCap = '', peStkCache = {};
+
+  function loadImg(src) {
+    return new Promise((res) => {
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = () => res(null);
+      im.src = src;
+    });
+  }
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  async function drawPolaroid() {
+    const cv = $('pe-cv'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+    const th = PE_THEMES[peTheme];
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = th.bg;
+    rr(ctx, 18, 28, W - 36, H - 46, 28); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.06)'; ctx.lineWidth = 2; ctx.stroke();
+
+    // Photo square
+    if (pePhotoImg) {
+      ctx.save();
+      rr(ctx, 48, 62, W - 96, W - 96, 16); ctx.clip();
+      const s = Math.max((W - 96) / pePhotoImg.width, (W - 96) / pePhotoImg.height);
+      const dw = pePhotoImg.width * s, dh = pePhotoImg.height * s;
+      ctx.drawImage(pePhotoImg, 48 + (W - 96 - dw) / 2, 62 + (W - 96 - dh) / 2, dw, dh);
+      ctx.restore();
+    }
+
+    // Translucent top tape
+    if (peShowTape) {
+      ctx.save(); ctx.translate(W / 2, 30); ctx.rotate(0.05);
+      ctx.fillStyle = th.tape; rr(ctx, -78, -20, 156, 38, 6); ctx.fill();
+      ctx.restore();
+    }
+
+    // Custom caption + date
+    const txt = ($('pe-text').value || '').trim();
+    ctx.fillStyle = th.ink;
+    ctx.font = 'italic 34px Georgia, serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(txt || 'наш 2026', 54, W + 24);
+    if (peShowDate) {
+      ctx.fillStyle = th.sub;
+      ctx.font = '600 22px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(peCap + ' · 2026', 54, W + 62);
+    }
+
+    // Optional heart or real sticker stamp
+    const st = PE_STAMPS[peStampIdx];
+    if (st.id === 'heart') {
+      ctx.fillStyle = '#e57c8b';
+      ctx.font = '56px sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText('♥', W - 54, W + 52);
+    } else if (st.id !== 'none' && STICKERS[st.id]) {
+      if (!peStkCache[st.id]) peStkCache[st.id] = await loadImg(STICKERS[st.id]);
+      const sim = peStkCache[st.id];
+      if (sim) {
+        ctx.save(); rr(ctx, W - 142, W - 16, 92, 92, 16); ctx.clip();
+        ctx.drawImage(sim, W - 142, W - 16, 92, 92); ctx.restore();
+      }
+    }
+  }
+  async function openPolaroidEditor() {
+    const ph = PHOTOS[lbList[lbIdx]];
+    peCap = ph.cap;
+    pePhotoImg = await loadImg(ph.src);
+    $('pe-text').value = '';
+    $('pol-editor').classList.add('show');
+    drawPolaroid();
+    Sound.pop();
+  }
+  $('lb-edit').addEventListener('click', (e) => { e.stopPropagation(); openPolaroidEditor(); });
+  $('pe-close').addEventListener('click', () => $('pol-editor').classList.remove('show'));
+  $('pe-text').addEventListener('input', drawPolaroid);
+  document.querySelectorAll('.pe-sw').forEach((b) => {
+    b.addEventListener('click', () => {
+      peTheme = b.dataset.th;
+      document.querySelectorAll('.pe-sw').forEach((s) => s.classList.toggle('on', s === b));
+      drawPolaroid(); Sound.pop();
+    });
+  });
+  $('pe-date-btn').addEventListener('click', () => { peShowDate = !peShowDate; $('pe-date-btn').classList.toggle('on', peShowDate); drawPolaroid(); Sound.pop(); });
+  $('pe-tape-btn').addEventListener('click', () => { peShowTape = !peShowTape; $('pe-tape-btn').classList.toggle('on', peShowTape); drawPolaroid(); Sound.pop(); });
+  $('pe-stamp-btn').addEventListener('click', () => {
+    peStampIdx = (peStampIdx + 1) % PE_STAMPS.length;
+    $('pe-stamp-btn').textContent = `Штамп: ${PE_STAMPS[peStampIdx].label}`;
+    drawPolaroid(); Sound.pop();
+  });
+  $('pe-save').addEventListener('click', () => {
+    const cv = $('pe-cv');
+    const fname = `nash-2026-${peCap.replace(/[^\d.]/g, '') || 'foto'}.png`;
+    cv.toBlob(async (blob) => {
+      if (!blob) return;
+      try {
+        const file = new File([blob], fname, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'Наш 2026' });
+          Sound.sparkle(); showEgg('Полароид готов ❤️');
+          return;
+        }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = fname;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      Sound.sparkle(); showEgg('Сохранил полароид в загрузки ✨');
+    }, 'image/png');
+  });
+
+  /* ===== Hug Sticker-Rain Button (Idea #1) ===== */
+  const HUG_LINES = [
+    'Передал крепкие обнимашки',
+    'Мысленно сжимаю тебя прямо сейчас',
+    'Не отпускаю ❤️',
+    'Самый тёплый обним на свете',
+    'Держу за руку и улыбаюсь'
+  ];
+  let hugIdx = 0;
+  function triggerHug() {
+    try { if (navigator.vibrate) navigator.vibrate([25, 45, 25]); } catch {}
+    Sound.sparkle();
+    const { W, H } = FX.dims();
+    FX.tapHearts(W / 2, H * 0.45, 22);
+    const layer = $('sticker-rain');
+    const keys = Object.keys(STICKERS);
+    for (let i = 0; i < 14; i++) {
+      const k = keys[Math.floor(Math.random() * keys.length)];
+      const img = document.createElement('img');
+      img.src = STICKERS[k];
+      img.className = 'rain-stk';
+      const sz = 44 + Math.random() * 28;
+      img.style.width = `${sz}px`; img.style.height = `${sz}px`;
+      img.style.left = `${Math.random() * (W - sz)}px`;
+      img.style.setProperty('--r0', `${(Math.random() - 0.5) * 40}deg`);
+      img.style.setProperty('--r1', `${(Math.random() - 0.5) * 80}deg`);
+      img.style.animationDuration = `${2.2 + Math.random() * 1.6}s`;
+      img.style.animationDelay = `${Math.random() * 0.55}s`;
+      layer.appendChild(img);
+      setTimeout(() => img.remove(), 4600);
+    }
+    showEgg(HUG_LINES[hugIdx++ % HUG_LINES.length]);
+  }
+  $('hug-btn').addEventListener('click', triggerHug);
+
+  /* ===== Sleepy Evening Mode (Idea #8) ===== */
+  let sleepOn = false, nightSuggested = false;
+  function setSleep(on, quiet = false) {
+    sleepOn = !!on;
+    $('app').classList.toggle('sleep-mode', sleepOn);
+    $('night-btn').classList.toggle('on', sleepOn);
+    Sound.setSleep(sleepOn);
+    FX.setSleep(sleepOn);
+    if (!quiet) { Sound.pop(); showEgg(sleepOn ? 'Сонный режим — тихий свет и звёзды' : 'Обычный режим'); }
+  }
+  $('night-btn').addEventListener('click', (e) => { e.stopPropagation(); setSleep(!sleepOn); });
+
+  /* ===== Tilt & Pointer Depth Parallax (Idea #9) ===== */
+  let tx = 0, ty = 0, cx = 0, cy = 0, baseBeta = null, baseGamma = null;
+  function enableTilt() {
+    const DO = window.DeviceOrientationEvent;
+    if (DO && typeof DO.requestPermission === 'function') {
+      DO.requestPermission().then((res) => { if (res === 'granted') bindTilt(); }).catch(() => {});
+    } else if (DO) {
+      bindTilt();
+    }
+  }
+  let tiltBound = false;
+  function bindTilt() {
+    if (tiltBound) return; tiltBound = true;
+    window.addEventListener('deviceorientation', (e) => {
+      if (e.gamma == null || e.beta == null) return;
+      if (baseBeta === null) { baseBeta = e.beta; baseGamma = e.gamma; }
+      const dx = Math.max(-18, Math.min(18, e.gamma - baseGamma));
+      const dy = Math.max(-16, Math.min(16, e.beta - baseBeta));
+      tx = dx * 0.55; ty = dy * 0.45;
+    }, { passive: true });
+  }
+  // Gentle pointer parallax fallback on desktop
+  $('app').addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const r = $('app').getBoundingClientRect();
+    tx = ((e.clientX - r.left) / r.width - 0.5) * 14;
+    ty = ((e.clientY - r.top) / r.height - 0.5) * 10;
+  }, { passive: true });
+  function parallaxLoop() {
+    cx += (tx - cx) * 0.08;
+    cy += (ty - cy) * 0.08;
+    const a = $('app');
+    a.style.setProperty('--px', `${cx.toFixed(2)}px`);
+    a.style.setProperty('--py', `${cy.toFixed(2)}px`);
+    FX.setParallax(cx, cy);
+    requestAnimationFrame(parallaxLoop);
+  }
+  parallaxLoop();
+
   /* ===== Event Wiring ===== */
   $('open-btn').addEventListener('click', () => {
+    enableTilt();
     Sound.start(); Sound.sparkle();
     splash.classList.add('hide');
     FX.setMode(CHAPTERS[0].fx);
+    const hr = new Date().getHours();
+    if (!nightSuggested && (hr >= 23 || hr < 6)) {
+      nightSuggested = true;
+      setTimeout(() => showEgg('Поздно уже — нажми луну сверху для сонного режима'), 1200);
+    }
   });
   $('sound-btn').addEventListener('click', () => $('sound-btn').classList.toggle('muted', Sound.toggle()));
   prevBtn.addEventListener('click', () => go(idx - 1));
@@ -2530,6 +3344,10 @@
   $('sky-btn').addEventListener('click', () => {
     if (!finaleOpen) return;
     finale.classList.remove('show'); skyBar.classList.add('show'); launchFw(true);
+    try {
+      const saved = JSON.parse(localStorage.getItem('nash2026_wishes') || '[]');
+      saved.slice(-3).forEach((w, i) => setTimeout(() => { if (skyBar.classList.contains('show')) spawnLantern(w); }, 600 + i * 1600));
+    } catch {}
   });
   $('bar-letter').addEventListener('click', () => {
     if (!finaleOpen) return;
@@ -2540,6 +3358,14 @@
   $('bar-restart').addEventListener('click', () => go(0));
 
   window.addEventListener('keydown', (e) => {
+    if ($('lantern-modal').classList.contains('show')) {
+      if (e.key === 'Escape') $('lantern-modal').classList.remove('show');
+      return;
+    }
+    if ($('pol-editor').classList.contains('show')) {
+      if (e.key === 'Escape') $('pol-editor').classList.remove('show');
+      return;
+    }
     if ($('lightbox').classList.contains('show')) {
       if (e.key === 'Escape') $('lightbox').classList.remove('show');
       if (e.key === 'ArrowRight') $('lb-next').click();
