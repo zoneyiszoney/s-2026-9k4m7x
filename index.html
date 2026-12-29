@@ -1417,6 +1417,38 @@
     return `<path d="M${cx - 4.2*s},${cy} Q${cx},${cy + 4.1*s} ${cx + 4.2*s},${cy}" fill="none" stroke="${INK}" stroke-width="${1.5*s}" stroke-linecap="round"/>`;
   }
 
+  function ruslanHairMidBack() {
+    return `
+      <!-- Medium fluffy jaw-length back hair with tiny nape flicks (Feb-Jun reference) -->
+      <path d="M-21,-134 C-26,-125 -25,-114 -19,-109 C-16,-106 -12,-107 -8,-108 L8,-108 C12,-107 16,-106 19,-109 C25,-114 26,-125 21,-134 C20,-148 11,-155 0,-155 C-11,-155 -20,-148 -21,-134 Z"
+        fill="#533D31" stroke="${INK}" stroke-width="1.45" stroke-linejoin="round"/>
+      <!-- Subtle tiny flicks peeking behind ears/jaw -->
+      <path d="M-19,-112 C-22,-108 -20,-105 -16,-106 M19,-112 C22,-108 20,-105 16,-106"
+        fill="none" stroke="#533D31" stroke-width="2" stroke-linecap="round"/>
+    `;
+  }
+
+  function ruslanHairMidFront() {
+    return `
+      <!-- Fluffy medium middle-parted curtain hair stopping around jaw/cheek (Feb-Jun reference) -->
+      <!-- Left curtain volume + wispy brow-grazing strand -->
+      <path d="M0,-150 C-4,-156 -16,-155 -23,-144 C-28,-135 -26,-123 -20,-116 C-18,-115 -16,-116 -16,-118 C-16,-125 -14,-134 -9,-140 C-5,-144 -2,-146 0,-148 Z"
+        fill="#694F41" stroke="${INK}" stroke-width="1.45" stroke-linejoin="round"/>
+      <path d="M-3,-148 C-7,-141 -10,-132 -11,-123 C-10,-121 -8,-121 -7,-123 C-5,-131 -2,-139 0,-147 Z"
+        fill="#694F41" stroke="${INK}" stroke-width="1.15" stroke-linejoin="round"/>
+      <!-- Right curtain volume + wispy brow-grazing strand -->
+      <path d="M0,-150 C4,-156 16,-155 23,-144 C28,-135 26,-123 20,-116 C18,-115 16,-116 16,-118 C16,-125 14,-134 9,-140 C5,-144 2,-146 0,-148 Z"
+        fill="#694F41" stroke="${INK}" stroke-width="1.45" stroke-linejoin="round"/>
+      <path d="M3,-148 C7,-141 10,-132 11,-123 C10,-121 8,-121 7,-123 C5,-131 2,-139 0,-147 Z"
+        fill="#694F41" stroke="${INK}" stroke-width="1.15" stroke-linejoin="round"/>
+      <!-- Soft natural ash-chestnut highlights -->
+      <path d="M-4,-151 C-12,-150 -19,-143 -22,-133 M4,-151 C12,-150 19,-143 22,-133"
+        fill="none" stroke="#927564" stroke-width="2.2" stroke-linecap="round" opacity="0.82"/>
+      <!-- Crisp center part shadow -->
+      <path d="M0,-154 L0,-147" stroke="#3B2A20" stroke-width="1.35" stroke-linecap="round"/>
+    `;
+  }
+
   function ruslanHairLongBack() {
     return `
       <!-- Layered wolfcut back hair strictly BEHIND the neck with outward-flared ends -->
@@ -1463,8 +1495,9 @@
       eyes = 'normal', mouth = 'smile', blush = 0.44,
       scarf = null, hoodie = '#282E40', hoodieShade = '#1C2030', hoodieHi = '#3D4660',
       armL = 'down', armR = 'down', headTilt = 0, cls = 'breathe',
-      longHair = false, extra = ''
+      longHair = false, hair = null, extra = ''
     } = o;
+    const hMode = hair || (longHair ? 'long' : 'short');
     const t = `translate(${x},${y}) scale(${flip ? -scale : scale},${scale})`;
     const ap = {
       down:     { l: 'M-20,-97 Q-29,-74 -25,-52', hl: [-25,-50], r: 'M20,-97 Q29,-74 25,-52', hr: [25,-50] },
@@ -1496,7 +1529,7 @@
       <path d="M-16,-102 Q0,-91 16,-102" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/>
       ${scarf ? `<path d="M-16,-104 Q0,-94 16,-104 C18,-98 16,-92 12,-91 Q0,-87 -12,-91 C-16,-92 -18,-98 -16,-104 Z" fill="${scarf}" stroke="${INK}" stroke-width="1.5"/><path d="M5,-94 L12,-66 L3,-64 L-2,-91 Z" fill="${scarf}" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>` : ''}
       <g transform="rotate(${headTilt},0,-108)">
-        ${longHair ? ruslanHairLongBack() : `<circle cx="-19" cy="-124" r="4.5" fill="#F2CCB5" stroke="${INK}" stroke-width="1.5"/><circle cx="19" cy="-124" r="4.5" fill="#F2CCB5" stroke="${INK}" stroke-width="1.5"/>`}
+        ${hMode === 'long' ? ruslanHairLongBack() : hMode === 'mid' ? ruslanHairMidBack() : `<circle cx="-19" cy="-124" r="4.5" fill="#F2CCB5" stroke="${INK}" stroke-width="1.5"/><circle cx="19" cy="-124" r="4.5" fill="#F2CCB5" stroke="${INK}" stroke-width="1.5"/>`}
         <rect x="-6.2" y="-110" width="12.4" height="14" rx="5" fill="#EAC3AC" stroke="${INK}" stroke-width="1.5"/>
         <path d="M-18.8,-132 C-19.6,-116 -12.6,-104.5 0,-104.5 C12.6,-104.5 19.6,-116 18.8,-132 C18.8,-145 10.6,-152 0,-152 C-10.6,-152 -18.8,-145 -18.8,-132 Z" fill="#F9DAC6" stroke="${INK}" stroke-width="1.65"/>
         <path d="M-9.6,-130 Q-6,-132 -2.6,-130.5 M2.6,-130.5 Q6,-132 9.6,-130" fill="none" stroke="#4D2F21" stroke-width="1.5" stroke-linecap="round"/>
@@ -1505,7 +1538,7 @@
         ${drawEyes(eyes, 0, -124, 1, 'eye-blink')}
         <path d="M0,-120 L0.9,-117.2" stroke="#DCAF98" stroke-width="1.25" stroke-linecap="round"/>
         ${drawMouth(mouth, 0, -114, 1)}
-        ${longHair ? ruslanHairLongFront() : ruslanHairShort()}
+        ${hMode === 'long' ? ruslanHairLongFront() : hMode === 'mid' ? ruslanHairMidFront() : ruslanHairShort()}
       </g>
       <path d="${aR.r}" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>
       <path d="${aR.r}" fill="none" stroke="${hoodie}" stroke-width="10.8" stroke-linecap="round"/>
@@ -1862,7 +1895,7 @@
             ${svgHeart(170, 250, 0.7, '#FBD997', 'none')}
             ${svgHeart(222, 254, 0.78, '#F8B2C0', 'none')}
           </g>
-          ${ruslanSVG({ x: rX, y: 440, scale: 0.98, longHair: true, armR: met ? 'wave' : 'phone', eyes: met ? 'happy' : 'normal', mouth: met ? 'grin' : 'smile', blush: met ? 0.68 : 0.44 })}
+          ${ruslanSVG({ x: rX, y: 440, scale: 0.98, hair: 'mid', armR: met ? 'wave' : 'phone', eyes: met ? 'happy' : 'normal', mouth: met ? 'grin' : 'smile', blush: met ? 0.68 : 0.44 })}
           ${ksyushaSVG({ x: kX, y: 440, scale: 0.96, armL: met ? 'wave' : 'phone', eyes: met ? 'happy' : s >= 1 ? 'wide' : 'normal', mouth: met ? 'grin' : 'shy', blush: met ? 0.72 : 0.5, top: '#EBDAD1', bottom: '#4F5A74' })}
         </svg>`;
       }
@@ -1940,7 +1973,7 @@
             <text x="261" y="293" font-size="12.5" font-weight="800" fill="#D2616D" text-anchor="middle">18</text>
             <circle cx="261" cy="278" r="7" fill="rgba(255,209,102,0.38)"/><circle cx="261" cy="278" r="3.4" fill="#FFD166" class="blink-light"/>
           </g>
-          ${ruslanSVG({ x: rX, y: rY, scale: 0.72, longHair: true, armR: gift ? 'wave' : 'reach', eyes: gift ? 'happy' : 'normal', mouth: gift ? 'grin' : 'smile', blush: 0.52 })}
+          ${ruslanSVG({ x: rX, y: rY, scale: 0.72, hair: 'mid', armR: gift ? 'wave' : 'reach', eyes: gift ? 'happy' : 'normal', mouth: gift ? 'grin' : 'smile', blush: 0.52 })}
           ${ksyushaSVG({ x: kX, y: kY, scale: 0.70, armL: gift ? 'wave' : 'reach', eyes: gift ? 'happy' : 'normal', mouth: gift ? 'grin' : 'smile', top: '#F6E4D9', bottom: '#586E82' })}
         </svg>`;
       }
@@ -2025,7 +2058,7 @@
             </g></g>
             ${warm ? `<g>${svgHeart(195, 190, 1.18, '#EC8995')}</g>` : ''}
           ` : ''}
-          ${ruslanSVG({ x: isUmb ? 173 : 148, y: 440, scale: 0.96, longHair: true, armR: isUmb ? 'hug' : isMac ? 'reach' : 'down', eyes: warm ? 'happy' : 'normal', mouth: isMac ? 'shy' : 'smile', blush: isUmb ? 0.68 : 0.56, cls: isMac ? 'tremble' : 'breathe' })}
+          ${ruslanSVG({ x: isUmb ? 173 : 148, y: 440, scale: 0.96, hair: 'mid', armR: isUmb ? 'hug' : isMac ? 'reach' : 'down', eyes: warm ? 'happy' : 'normal', mouth: isMac ? 'shy' : 'smile', blush: isUmb ? 0.68 : 0.56, cls: isMac ? 'tremble' : 'breathe' })}
           ${ksyushaSVG({ x: isUmb ? 217 : 244, y: 440, scale: 0.94, armL: isUmb ? 'hug' : 'reach', eyes: warm ? 'happy' : 'normal', mouth: warm ? 'grin' : 'smile', blush: isUmb ? 0.68 : 0.54, top: '#E9D1B9', bottom: '#4B5B6E' })}
         </svg>`;
       }
@@ -2083,7 +2116,7 @@
               <ellipse cx="-4.5" cy="3.5" rx="5" ry="3.2" fill="#FFE0E7"/><ellipse cx="4.5" cy="3.5" rx="5" ry="3.2" fill="#FFE0E7"/>
             </g></g>
           </g>
-          ${ruslanSVG({ x: rX, y: 440, scale: 0.99, longHair: true, armR: s >= 2 ? 'hug' : 'reach', eyes: kiss ? 'kiss' : 'normal', mouth: kiss ? 'kiss' : 'shy', headTilt: kiss ? 10 : s * 2, blush: 0.52 + s * 0.08 })}
+          ${ruslanSVG({ x: rX, y: 440, scale: 0.99, hair: 'mid', armR: s >= 2 ? 'hug' : 'reach', eyes: kiss ? 'kiss' : 'normal', mouth: kiss ? 'kiss' : 'shy', headTilt: kiss ? 10 : s * 2, blush: 0.52 + s * 0.08 })}
           ${ksyushaSVG({ x: kX, y: 440, scale: 0.97, armL: s >= 2 ? 'hug' : 'reach', eyes: kiss ? 'kiss' : 'normal', mouth: kiss ? 'kiss' : 'shy', headTilt: kiss ? -10 : -s * 2, blush: 0.55 + s * 0.08, top: '#F7E0E4', bottom: '#586480' })}
         </svg>`;
       }
@@ -2143,7 +2176,7 @@
               <text y="4" font-size="10" font-weight="750" fill="${p ? '#B04656' : INK}" text-anchor="middle">${labels[i]}</text>
             </g>`;
           }).join('')}
-          ${ruslanSVG({ x: 162, y: 440, scale: 0.96, longHair: true, armR: 'hug', eyes: done ? 'happy' : 'normal', mouth: done ? 'grin' : 'smile', blush: 0.58 })}
+          ${ruslanSVG({ x: 162, y: 440, scale: 0.96, hair: 'mid', armR: 'hug', eyes: done ? 'happy' : 'normal', mouth: done ? 'grin' : 'smile', blush: 0.58 })}
           ${ksyushaSVG({ x: 228, y: 440, scale: 0.94, armL: 'hug', eyes: done ? 'happy' : 'normal', mouth: done ? 'grin' : 'smile', blush: 0.62, top: '#F9ECEC', skirt: true, bottom: '#D7A1A7' })}
         </svg>`;
       }
